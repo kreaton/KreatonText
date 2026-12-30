@@ -1,0 +1,11 @@
+<Application x:Class="KreatonText.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- The first dictionary holds the colours and is swapped when the theme changes. -->
+        <ResourceDictionary Source="pack://application:,,,/KreatonText;component/Themes/Dark.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/KreatonText;component/Themes/Controls.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

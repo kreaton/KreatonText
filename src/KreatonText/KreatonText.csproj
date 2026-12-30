@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- Lets the project also compile on Linux and macOS build servers. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>KreatonText</AssemblyName>
+    <RootNamespace>KreatonText</RootNamespace>
+    <Version>2.0.0</Version>
+    <Product>KreatonText</Product>
+    <Description>KreatonText – a modern text editor for Windows</Description>
+    <ApplicationIcon>Assets/KreatonText.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>KreatonText.Program</StartupObject>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="TextMateSharp" Version="2.0.3" />
+    <PackageReference Include="TextMateSharp.Grammars" Version="2.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <Resource Include="Assets/KreatonText.ico" />
+    <Resource Include="Assets/KreatonText.png" />
+    <EmbeddedResource Include="Assets/Themes/*.json" />
+    <EmbeddedResource Include="Assets/Grammars/*.json" />
+  </ItemGroup>
+</Project>

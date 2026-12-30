@@ -1,0 +1,32 @@
+{
+  "app": "Kreaton Shop",
+  "version": 3,
+  "debug": false,
+  "servers": [
+    {
+      "name": "web-01",
+      "host": "10.0.4.11",
+      "ports": [80, 443],
+      "tags": ["prod", "eu-north"]
+    },
+    {
+      "name": "web-02",
+      "host": "10.0.4.12",
+      "ports": [80, 443],
+      "tags": ["prod", "eu-north"]
+    },
+    {
+      "name": "db-01",
+      "host": "10.0.8.20",
+      "ports": [5432],
+      "tags": ["prod"],
+      "replica": null
+    }
+  ],
+  "features": {
+    "newCheckout": true,
+    "max items": 50,
+    "discount": 0.15
+  },
+  "contact": "drift@example.com"
+}

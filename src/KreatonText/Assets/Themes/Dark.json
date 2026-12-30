@@ -1,0 +1,301 @@
+{
+ "name": "Dark",
+ "type": "dark",
+ "colors": {
+  "editor.background": "#191A1C",
+  "editor.foreground": "#BDBDBD"
+ },
+ "tokenColors": [
+  {
+   "settings": {
+    "foreground": "#BDBDBD",
+    "background": "#191A1C"
+   }
+  },
+  {
+   "scope": [
+    "variable",
+    "variable.other",
+    "meta.embedded",
+    "string source"
+   ],
+   "settings": {
+    "foreground": "#BDBDBD"
+   }
+  },
+  {
+   "scope": [
+    "comment",
+    "punctuation.definition.comment",
+    "string.quoted.docstring"
+   ],
+   "settings": {
+    "foreground": "#85C46C"
+   }
+  },
+  {
+   "scope": [
+    "string",
+    "string.quoted",
+    "punctuation.definition.string",
+    "string.template"
+   ],
+   "settings": {
+    "foreground": "#C9A26D"
+   }
+  },
+  {
+   "scope": [
+    "constant.character.escape",
+    "string.regexp",
+    "constant.other.placeholder"
+   ],
+   "settings": {
+    "foreground": "#D688D4"
+   }
+  },
+  {
+   "scope": [
+    "constant.numeric",
+    "keyword.other.unit",
+    "constant.other.color"
+   ],
+   "settings": {
+    "foreground": "#ED94C0"
+   }
+  },
+  {
+   "scope": [
+    "constant.language",
+    "keyword",
+    "storage",
+    "storage.type",
+    "storage.modifier",
+    "variable.language",
+    "keyword.operator.expression",
+    "keyword.operator.new",
+    "keyword.operator.logical.python",
+    "support.type.primitive",
+    "keyword.operator.logical.powershell",
+    "keyword.operator.comparison.powershell",
+    "keyword.operator.conditional.batchfile"
+   ],
+   "settings": {
+    "foreground": "#6C95EB"
+   }
+  },
+  {
+   "scope": [
+    "keyword.operator",
+    "punctuation",
+    "meta.brace"
+   ],
+   "settings": {
+    "foreground": "#BDBDBD"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.function",
+    "support.function",
+    "meta.function-call entity.name.function",
+    "entity.name.command",
+    "support.function.powershell",
+    "keyword.command.batchfile",
+    "entity.name.function.macro"
+   ],
+   "settings": {
+    "foreground": "#39CC9B"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.type",
+    "entity.name.class",
+    "entity.name.namespace",
+    "support.class",
+    "support.type",
+    "entity.other.inherited-class",
+    "storage.type.cs",
+    "storage.type.java",
+    "storage.type.numeric",
+    "entity.name.type.numeric",
+    "entity.name.type.primitive",
+    "entity.name.scope-resolution"
+   ],
+   "settings": {
+    "foreground": "#C191FF"
+   }
+  },
+  {
+   "scope": [
+    "constant.other.database-name.sql",
+    "constant.other.table-name.sql"
+   ],
+   "settings": {
+    "foreground": "#BDBDBD"
+   }
+  },
+  {
+   "scope": [
+    "constant.other",
+    "variable.other.constant",
+    "entity.name.type.enum",
+    "variable.other.enummember"
+   ],
+   "settings": {
+    "foreground": "#66C3CC"
+   }
+  },
+  {
+   "scope": [
+    "support.type.property-name",
+    "support.type.property-name.json",
+    "meta.object-literal.key",
+    "entity.name.tag.yaml",
+    "keyword.other.definition.ini",
+    "keyword.other.properties",
+    "punctuation.support.type.property-name"
+   ],
+   "settings": {
+    "foreground": "#66C3CC"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.tag",
+    "punctuation.definition.tag"
+   ],
+   "settings": {
+    "foreground": "#6C95EB"
+   }
+  },
+  {
+   "scope": [
+    "entity.other.attribute-name"
+   ],
+   "settings": {
+    "foreground": "#D9BE7A"
+   }
+  },
+  {
+   "scope": [
+    "variable.other.powershell",
+    "variable.other.readwrite",
+    "variable.parameter",
+    "variable.other.readwrite.powershell",
+    "variable.other.normal.shell",
+    "punctuation.definition.variable",
+    "variable.other.batchfile"
+   ],
+   "settings": {
+    "foreground": "#BDBDBD"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.function.preprocessor",
+    "meta.preprocessor",
+    "keyword.control.directive",
+    "meta.attribute.rust",
+    "punctuation.brackets.attribute.rust"
+   ],
+   "settings": {
+    "foreground": "#D9BE7A"
+   }
+  },
+  {
+   "scope": [
+    "markup.heading",
+    "entity.name.section",
+    "punctuation.definition.heading"
+   ],
+   "settings": {
+    "foreground": "#6C95EB",
+    "fontStyle": "bold"
+   }
+  },
+  {
+   "scope": [
+    "markup.bold"
+   ],
+   "settings": {
+    "foreground": "#BDBDBD",
+    "fontStyle": "bold"
+   }
+  },
+  {
+   "scope": [
+    "markup.italic"
+   ],
+   "settings": {
+    "foreground": "#BDBDBD",
+    "fontStyle": "italic"
+   }
+  },
+  {
+   "scope": [
+    "markup.inline.raw",
+    "markup.fenced_code.block.markdown",
+    "markup.raw"
+   ],
+   "settings": {
+    "foreground": "#C9A26D"
+   }
+  },
+  {
+   "scope": [
+    "markup.underline.link",
+    "string.other.link"
+   ],
+   "settings": {
+    "foreground": "#548AF7"
+   }
+  },
+  {
+   "scope": [
+    "punctuation.definition.list",
+    "beginning.punctuation.definition.list.markdown",
+    "markup.quote"
+   ],
+   "settings": {
+    "foreground": "#6C95EB"
+   }
+  },
+  {
+   "scope": [
+    "markup.inserted"
+   ],
+   "settings": {
+    "foreground": "#85C46C"
+   }
+  },
+  {
+   "scope": [
+    "markup.deleted",
+    "invalid",
+    "log.error"
+   ],
+   "settings": {
+    "foreground": "#F75464"
+   }
+  },
+  {
+   "scope": [
+    "markup.changed",
+    "log.warning"
+   ],
+   "settings": {
+    "foreground": "#D9BE7A"
+   }
+  },
+  {
+   "scope": [
+    "log.info"
+   ],
+   "settings": {
+    "foreground": "#39CC9B"
+   }
+  }
+ ]
+}

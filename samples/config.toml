@@ -1,0 +1,12 @@
+# Build settings
+[package]
+name = "shop"
+version = "1.4.0"
+edition = 2024
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+
+[[bin]]
+name = "server"
+debug = false

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/KreatonText/KreatonText.csproj" />
+  <Project Path="tests/KreatonText.Tests/KreatonText.Tests.csproj" />
+</Solution>

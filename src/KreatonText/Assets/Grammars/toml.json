@@ -1,0 +1,18 @@
+{
+  "name": "TOML", "scopeName": "source.toml",
+  "patterns": [
+    { "match": "^\\s*(\\[\\[?)([^\\]\\n]*)(\\]\\]?)", "captures": { "1": { "name": "punctuation.definition.table.toml" }, "2": { "name": "entity.name.section.toml" }, "3": { "name": "punctuation.definition.table.toml" } } },
+    { "match": "([A-Za-z0-9_\\-]+|\"[^\"\\n]*\"|'[^'\\n]*')(?=\\s*(\\.\\s*[A-Za-z0-9_\\-\"'.\\s]+)?=)", "name": "support.type.property-name.toml" },
+    { "include": "#value" }
+  ],
+  "repository": { "value": { "patterns": [
+    { "match": "#.*$", "name": "comment.line.number-sign.toml" },
+    { "begin": "\"\"\"", "end": "\"\"\"", "name": "string.quoted.triple.toml", "patterns": [ { "match": "\\\\.", "name": "constant.character.escape.toml" } ] },
+    { "begin": "'''", "end": "'''", "name": "string.quoted.triple.toml" },
+    { "begin": "\"", "end": "\"|$", "name": "string.quoted.double.toml", "patterns": [ { "match": "\\\\.", "name": "constant.character.escape.toml" } ] },
+    { "match": "'[^'\\n]*'", "name": "string.quoted.single.toml" },
+    { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.toml" },
+    { "match": "\\b\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([Zz]|[+\\-]\\d{2}:\\d{2})?)?\\b", "name": "constant.numeric.date.toml" },
+    { "match": "[+\\-]?\\b(0x[0-9A-Fa-f_]+|0o[0-7_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9_]+)?([eE][+\\-]?[0-9_]+)?|inf|nan)\\b", "name": "constant.numeric.toml" }
+  ] } }
+}

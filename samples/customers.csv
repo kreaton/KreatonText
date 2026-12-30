@@ -1,0 +1,241 @@
+﻿Id;Name;City;Orders;Total;Since;Note
+1;Emma Åkesson;Aalborg;10;31039,38;2019-02-01;
+2;Anna Sørensen;Aarhus;34;52737,70;2026-06-09;"VIP; call first"
+3;Lars Møller;København;54;22731,13;2022-05-07;"VIP; call first"
+4;Noah Nielsen;København;55;21703,39;2023-11-13;"VIP; call first"
+5;Lars Møller;Aalborg;18;66416,31;2019-09-27;
+6;Ida Christensen;Esbjerg;13;39453,00;2024-07-20;"VIP; call first"
+7;Freja Østergaard;Aarhus;20;37875,55;2022-01-03;"Said ""hello"""
+8;Oscar Holm;Odense;10;6171,59;2021-02-14;"VIP; call first"
+9;Ida Christensen;Aarhus;23;26664,81;2024-12-19;"Said ""hello"""
+10;Lars Møller;Odense;7;42130,81;2018-12-08;Invoice
+11;Lars Møller;København;22;36469,97;2020-05-15;Invoice
+12;Mikkel Jensen;Odense;48;3465,05;2023-01-11;"VIP; call first"
+13;Emma Åkesson;Esbjerg;44;37979,41;2019-05-20;
+14;Freja Østergaard;Odense;25;25189,56;2020-06-19;"VIP; call first"
+15;Oscar Holm;Aarhus;24;1331,46;2023-05-19;
+16;Emma Åkesson;Aarhus;8;12827,56;2018-01-02;
+17;Freja Østergaard;Esbjerg;3;96715,21;2026-08-19;Invoice
+18;Mikkel Jensen;Esbjerg;19;32744,41;2024-11-07;
+19;Oscar Holm;Aalborg;32;62721,25;2018-04-14;
+20;Lars Møller;Aalborg;13;58230,31;2018-01-09;"Said ""hello"""
+21;Lars Møller;Aarhus;27;33311,31;2022-03-11;Invoice
+22;Mikkel Jensen;Esbjerg;26;6820,40;2018-08-13;Invoice
+23;Freja Østergaard;Odense;19;12277,55;2025-11-11;
+24;Ida Christensen;Odense;60;55148,67;2024-08-03;
+25;Anna Sørensen;Aalborg;58;36810,80;2020-05-22;
+26;Oscar Holm;Aalborg;60;8027,21;2024-04-26;"Said ""hello"""
+27;Anna Sørensen;Esbjerg;57;529,27;2022-02-13;
+28;Anna Sørensen;Aarhus;11;50049,28;2023-09-25;Invoice
+29;Anna Sørensen;København;3;61901,67;2019-08-18;"Said ""hello"""
+30;Anna Sørensen;Odense;6;33779,77;2026-01-10;
+31;Oscar Holm;Aalborg;14;45570,09;2022-07-08;
+32;Mikkel Jensen;København;8;99545,62;2023-09-14;"Said ""hello"""
+33;Mikkel Jensen;Aarhus;41;54611,91;2022-08-14;"Said ""hello"""
+34;Noah Nielsen;Aarhus;12;15589,71;2020-06-16;
+35;Anna Sørensen;Aarhus;1;44479,33;2022-02-18;Invoice
+36;Oscar Holm;Esbjerg;5;14627,62;2026-04-14;Invoice
+37;Freja Østergaard;København;44;38563,45;2018-10-11;
+38;Ida Christensen;Esbjerg;51;71414,59;2025-10-20;Invoice
+39;Ida Christensen;Esbjerg;24;58042,50;2023-03-14;
+40;Freja Østergaard;Odense;58;10921,77;2023-04-19;
+41;Mikkel Jensen;København;26;46032,86;2020-06-21;Invoice
+42;Ida Christensen;København;39;48844,41;2018-09-25;
+43;Freja Østergaard;Aarhus;38;11727,45;2025-11-19;
+44;Freja Østergaard;Aalborg;44;10179,97;2021-10-26;
+45;Lars Møller;Aalborg;46;86642,38;2021-05-12;"Said ""hello"""
+46;Oscar Holm;Aalborg;33;30294,95;2024-06-10;"VIP; call first"
+47;Anna Sørensen;Odense;12;57547,52;2026-08-23;Invoice
+48;Emma Åkesson;Aalborg;40;73649,78;2018-03-17;"VIP; call first"
+49;Ida Christensen;København;49;8975,58;2022-08-08;"VIP; call first"
+50;Mikkel Jensen;Aarhus;60;83978,61;2021-02-10;Invoice
+51;Emma Åkesson;Esbjerg;44;17485,06;2026-12-18;
+52;Lars Møller;Aarhus;49;34484,02;2019-04-02;Invoice
+53;Ida Christensen;København;57;41586,10;2022-10-21;
+54;Emma Åkesson;Aarhus;57;92110,22;2019-09-12;
+55;Freja Østergaard;Esbjerg;27;91032,00;2020-04-28;Invoice
+56;Mikkel Jensen;Aalborg;11;39174,61;2020-05-17;Invoice
+57;Emma Åkesson;Odense;11;51391,68;2024-01-14;"VIP; call first"
+58;Ida Christensen;Aarhus;6;3776,35;2020-02-28;
+59;Lars Møller;Esbjerg;1;79967,01;2025-12-18;
+60;Noah Nielsen;Aarhus;54;24360,57;2026-10-07;"Said ""hello"""
+61;Noah Nielsen;Odense;60;14145,60;2024-10-24;Invoice
+62;Ida Christensen;Esbjerg;55;4979,80;2022-08-21;
+63;Noah Nielsen;København;43;44552,10;2018-10-11;
+64;Mikkel Jensen;Aarhus;46;69187,60;2018-08-17;"VIP; call first"
+65;Anna Sørensen;Aarhus;44;71618,76;2019-06-26;
+66;Mikkel Jensen;Esbjerg;57;78968,17;2026-01-03;"VIP; call first"
+67;Anna Sørensen;København;1;29739,79;2025-12-05;"VIP; call first"
+68;Noah Nielsen;Odense;55;28036,46;2024-11-20;
+69;Emma Åkesson;Aalborg;5;52873,04;2026-09-10;
+70;Lars Møller;Aalborg;21;73480,88;2020-04-01;"VIP; call first"
+71;Noah Nielsen;Aalborg;41;62832,55;2024-06-25;"VIP; call first"
+72;Ida Christensen;Esbjerg;6;81379,26;2018-07-09;"VIP; call first"
+73;Noah Nielsen;København;60;79909,36;2020-10-03;
+74;Lars Møller;Aalborg;49;91984,27;2019-11-11;"VIP; call first"
+75;Lars Møller;Aarhus;6;1142,58;2021-09-27;Invoice
+76;Ida Christensen;Esbjerg;38;12594,14;2020-12-03;"VIP; call first"
+77;Freja Østergaard;Aarhus;17;86830,22;2018-10-11;
+78;Noah Nielsen;Aarhus;11;82855,42;2021-01-02;Invoice
+79;Ida Christensen;Aalborg;7;21144,87;2021-03-13;
+80;Oscar Holm;Esbjerg;21;62853,76;2023-07-24;Invoice
+81;Freja Østergaard;Aarhus;23;53290,04;2021-05-08;
+82;Noah Nielsen;Aalborg;24;47769,73;2026-12-04;
+83;Freja Østergaard;Esbjerg;14;29526,24;2018-01-04;"VIP; call first"
+84;Oscar Holm;København;20;25152,37;2024-03-05;"VIP; call first"
+85;Noah Nielsen;Odense;1;49343,79;2025-12-05;"Said ""hello"""
+86;Lars Møller;København;22;58747,03;2022-10-18;"Said ""hello"""
+87;Freja Østergaard;Esbjerg;4;7222,10;2020-10-08;"Said ""hello"""
+88;Anna Sørensen;København;25;78755,42;2024-04-26;Invoice
+89;Anna Sørensen;Aarhus;12;76815,17;2022-04-14;Invoice
+90;Noah Nielsen;Aarhus;47;97086,40;2023-11-27;Invoice
+91;Noah Nielsen;Odense;39;71448,84;2023-09-02;Invoice
+92;Lars Møller;Aalborg;31;71413,19;2019-02-21;"VIP; call first"
+93;Freja Østergaard;Esbjerg;46;78176,25;2020-10-27;
+94;Mikkel Jensen;København;51;6841,68;2020-09-06;"VIP; call first"
+95;Ida Christensen;Aalborg;57;34591,79;2022-04-21;
+96;Anna Sørensen;Aarhus;19;62029,97;2024-01-01;"VIP; call first"
+97;Noah Nielsen;København;13;45526,67;2024-11-03;Invoice
+98;Lars Møller;Aarhus;53;55734,04;2020-04-23;"VIP; call first"
+99;Anna Sørensen;København;19;97920,10;2026-09-17;
+100;Noah Nielsen;Aarhus;41;55682,08;2021-09-23;
+101;Mikkel Jensen;Aarhus;28;72096,07;2020-02-25;
+102;Noah Nielsen;Odense;9;67879,41;2019-10-21;Invoice
+103;Anna Sørensen;Aarhus;3;81784,09;2022-09-21;Invoice
+104;Noah Nielsen;Aarhus;34;55795,99;2023-09-15;"VIP; call first"
+105;Freja Østergaard;Aalborg;42;32550,79;2026-01-19;"Said ""hello"""
+106;Ida Christensen;Esbjerg;44;73233,72;2025-06-06;
+107;Ida Christensen;Odense;46;39950,20;2021-09-16;"VIP; call first"
+108;Noah Nielsen;Aarhus;21;81003,37;2019-04-26;"VIP; call first"
+109;Freja Østergaard;Aalborg;7;43159,81;2022-01-17;
+110;Freja Østergaard;Aarhus;59;836,05;2021-06-21;
+111;Oscar Holm;Aalborg;19;51671,49;2026-02-11;
+112;Anna Sørensen;Aalborg;1;5820,12;2024-03-14;
+113;Lars Møller;Odense;22;89729,94;2026-06-22;
+114;Noah Nielsen;København;49;17484,00;2024-10-07;"VIP; call first"
+115;Emma Åkesson;Esbjerg;47;64315,45;2019-07-06;Invoice
+116;Lars Møller;København;6;11428,57;2022-02-05;"Said ""hello"""
+117;Noah Nielsen;Aalborg;21;16746,58;2024-11-10;"Said ""hello"""
+118;Noah Nielsen;Aalborg;33;51990,93;2019-12-16;
+119;Lars Møller;Esbjerg;55;57127,91;2020-07-10;"VIP; call first"
+120;Anna Sørensen;Esbjerg;57;16320,42;2021-10-06;Invoice
+121;Noah Nielsen;Aalborg;29;62844,29;2024-09-28;Invoice
+122;Anna Sørensen;Aalborg;49;87415,15;2023-08-24;"Said ""hello"""
+123;Freja Østergaard;Odense;24;98315,35;2020-05-18;
+124;Freja Østergaard;Aalborg;60;94069,72;2024-12-16;"Said ""hello"""
+125;Anna Sørensen;Aalborg;17;45691,79;2020-11-18;Invoice
+126;Ida Christensen;Aarhus;3;23172,02;2018-04-25;"Said ""hello"""
+127;Noah Nielsen;Aalborg;37;44657,19;2021-05-26;"VIP; call first"
+128;Anna Sørensen;Aalborg;8;7498,85;2021-04-16;
+129;Freja Østergaard;Aarhus;13;70282,08;2018-04-17;Invoice
+130;Oscar Holm;Odense;23;25065,28;2022-10-13;
+131;Mikkel Jensen;Esbjerg;17;75765,16;2022-02-02;"VIP; call first"
+132;Emma Åkesson;København;14;44357,90;2021-01-16;
+133;Mikkel Jensen;København;55;96210,49;2020-12-27;"VIP; call first"
+134;Emma Åkesson;København;11;58560,90;2020-01-06;"Said ""hello"""
+135;Oscar Holm;Aalborg;24;82740,58;2024-04-28;Invoice
+136;Anna Sørensen;Odense;26;84000,32;2023-12-10;"VIP; call first"
+137;Lars Møller;Aarhus;45;92469,15;2024-11-18;
+138;Lars Møller;Esbjerg;57;17029,83;2019-09-24;
+139;Mikkel Jensen;Esbjerg;30;9445,39;2019-11-17;
+140;Lars Møller;Aarhus;8;1032,35;2022-10-13;"VIP; call first"
+141;Anna Sørensen;København;26;35470,67;2023-10-26;"VIP; call first"
+142;Noah Nielsen;Aarhus;55;21417,94;2025-04-06;"Said ""hello"""
+143;Lars Møller;Aarhus;47;22126,42;2026-08-17;
+144;Freja Østergaard;Odense;38;42396,16;2026-07-27;Invoice
+145;Noah Nielsen;København;52;97498,57;2025-08-09;"VIP; call first"
+146;Ida Christensen;Aalborg;58;34196,19;2026-11-16;
+147;Ida Christensen;Odense;48;91450,58;2026-02-20;
+148;Freja Østergaard;Aalborg;33;39730,78;2020-11-13;
+149;Noah Nielsen;Aarhus;41;63266,22;2021-07-18;
+150;Oscar Holm;Odense;25;22113,24;2022-06-14;"Said ""hello"""
+151;Anna Sørensen;Esbjerg;13;27236,89;2018-09-16;
+152;Freja Østergaard;Odense;4;43866,32;2024-07-26;
+153;Oscar Holm;Odense;26;48958,31;2018-07-24;"VIP; call first"
+154;Emma Åkesson;Odense;50;16990,17;2020-12-24;"Said ""hello"""
+155;Noah Nielsen;Esbjerg;7;58378,67;2020-03-10;"VIP; call first"
+156;Mikkel Jensen;Aalborg;43;81798,65;2026-01-22;
+157;Lars Møller;København;28;93440,35;2024-05-16;Invoice
+158;Freja Østergaard;Aalborg;52;21963,03;2022-09-15;
+159;Ida Christensen;Esbjerg;48;9598,81;2025-03-01;"VIP; call first"
+160;Ida Christensen;Aalborg;22;44817,32;2018-10-20;"VIP; call first"
+161;Mikkel Jensen;Aarhus;37;23346,54;2019-02-16;"VIP; call first"
+162;Mikkel Jensen;Aalborg;28;78868,35;2025-09-21;"Said ""hello"""
+163;Oscar Holm;Esbjerg;12;58792,73;2022-06-09;
+164;Oscar Holm;Esbjerg;39;88967,80;2026-12-07;
+165;Emma Åkesson;Odense;35;38862,85;2025-09-11;Invoice
+166;Oscar Holm;Odense;36;8159,41;2023-03-08;Invoice
+167;Mikkel Jensen;Odense;58;30649,78;2024-08-10;"VIP; call first"
+168;Freja Østergaard;Esbjerg;46;85530,53;2024-04-28;Invoice
+169;Freja Østergaard;Odense;29;51296,36;2021-04-16;"VIP; call first"
+170;Freja Østergaard;København;17;13365,82;2018-03-11;"Said ""hello"""
+171;Freja Østergaard;København;39;52236,42;2026-01-15;"VIP; call first"
+172;Noah Nielsen;København;23;48659,20;2026-09-04;"VIP; call first"
+173;Oscar Holm;Aarhus;9;73038,59;2023-07-28;"Said ""hello"""
+174;Oscar Holm;Esbjerg;11;17424,69;2020-04-24;"VIP; call first"
+175;Freja Østergaard;Esbjerg;2;57627,24;2022-03-18;"Said ""hello"""
+176;Freja Østergaard;Esbjerg;43;31588,76;2021-06-23;"VIP; call first"
+177;Anna Sørensen;Odense;33;56249,94;2022-03-15;
+178;Lars Møller;Aarhus;40;12897,93;2019-09-24;"VIP; call first"
+179;Anna Sørensen;Aarhus;60;90181,40;2020-10-28;
+180;Ida Christensen;Aarhus;4;9453,22;2023-06-21;Invoice
+181;Freja Østergaard;København;33;35920,59;2023-05-20;"Said ""hello"""
+182;Anna Sørensen;Esbjerg;1;33262,84;2026-08-22;"VIP; call first"
+183;Noah Nielsen;København;46;33945,00;2022-11-20;Invoice
+184;Oscar Holm;København;31;7990,93;2024-08-17;Invoice
+185;Noah Nielsen;Esbjerg;3;62306,71;2026-04-22;"Said ""hello"""
+186;Emma Åkesson;Esbjerg;19;86549,74;2023-08-23;
+187;Emma Åkesson;Aarhus;35;4234,34;2024-06-04;
+188;Ida Christensen;Aarhus;38;28049,93;2025-02-06;"Said ""hello"""
+189;Oscar Holm;Aarhus;26;15355,85;2019-04-08;
+190;Freja Østergaard;Aarhus;5;74204,71;2022-03-25;
+191;Ida Christensen;København;51;92562,33;2019-07-13;
+192;Emma Åkesson;Aarhus;5;59641,36;2024-08-15;Invoice
+193;Oscar Holm;Odense;20;82449,96;2023-04-09;Invoice
+194;Lars Møller;Aalborg;21;24905,62;2024-03-12;
+195;Lars Møller;Aalborg;2;64681,28;2026-03-20;"VIP; call first"
+196;Anna Sørensen;Esbjerg;41;83273,30;2023-08-22;Invoice
+197;Anna Sørensen;Esbjerg;20;52103,66;2021-03-03;Invoice
+198;Freja Østergaard;Aarhus;8;24684,54;2025-05-05;
+199;Lars Møller;Odense;46;4252,18;2024-05-26;Invoice
+200;Lars Møller;Aalborg;20;2796,42;2020-07-27;"Said ""hello"""
+201;Mikkel Jensen;Aarhus;7;20697,38;2022-07-13;
+202;Lars Møller;Aarhus;21;99166,92;2019-05-19;"VIP; call first"
+203;Anna Sørensen;Odense;30;97944,81;2025-06-17;Invoice
+204;Ida Christensen;Aalborg;32;99651,28;2023-02-14;"Said ""hello"""
+205;Anna Sørensen;Aarhus;2;52339,94;2025-09-12;Invoice
+206;Emma Åkesson;Aarhus;19;43024,16;2023-08-18;Invoice
+207;Mikkel Jensen;Aarhus;23;27506,29;2021-09-08;"Said ""hello"""
+208;Freja Østergaard;Odense;39;94963,34;2024-12-16;
+209;Mikkel Jensen;København;33;24658,13;2019-07-03;
+210;Lars Møller;Odense;28;86755,93;2019-12-26;
+211;Oscar Holm;København;37;17051,47;2025-10-10;
+212;Freja Østergaard;Esbjerg;45;53823,28;2024-11-16;"Said ""hello"""
+213;Ida Christensen;Odense;49;68722,01;2025-10-06;
+214;Noah Nielsen;Aarhus;51;15012,07;2026-10-26;
+215;Emma Åkesson;Esbjerg;43;99750,67;2020-08-15;
+216;Ida Christensen;København;21;84010,86;2020-08-22;"Said ""hello"""
+217;Freja Østergaard;Aarhus;7;89223,56;2024-04-13;
+218;Ida Christensen;København;4;98760,95;2023-08-28;"VIP; call first"
+219;Noah Nielsen;Aalborg;32;83769,00;2024-03-19;
+220;Freja Østergaard;Odense;50;96265,21;2026-09-22;"Said ""hello"""
+221;Oscar Holm;Esbjerg;27;36508,37;2024-11-24;Invoice
+222;Freja Østergaard;København;14;87427,53;2025-03-12;
+223;Anna Sørensen;Esbjerg;30;76359,86;2018-09-28;"VIP; call first"
+224;Emma Åkesson;Aarhus;49;92689,46;2024-09-10;Invoice
+225;Emma Åkesson;Esbjerg;9;80568,18;2020-02-19;
+226;Anna Sørensen;Aalborg;42;93525,42;2018-09-10;"VIP; call first"
+227;Emma Åkesson;Esbjerg;29;62949,67;2021-02-23;"VIP; call first"
+228;Noah Nielsen;Esbjerg;14;3337,22;2020-08-17;
+229;Ida Christensen;Aarhus;39;8373,38;2018-11-19;"VIP; call first"
+230;Lars Møller;Esbjerg;3;73743,27;2018-04-11;Invoice
+231;Freja Østergaard;Esbjerg;22;29883,73;2020-10-06;
+232;Anna Sørensen;Aalborg;58;49821,42;2025-05-23;"VIP; call first"
+233;Noah Nielsen;København;14;24486,63;2021-09-06;"VIP; call first"
+234;Lars Møller;København;50;45153,09;2019-01-26;Invoice
+235;Oscar Holm;Odense;23;84593,92;2020-11-18;
+236;Anna Sørensen;Aalborg;51;77618,17;2021-12-22;"Said ""hello"""
+237;Ida Christensen;Odense;51;85352,80;2018-11-05;"VIP; call first"
+238;Anna Sørensen;Esbjerg;11;93782,51;2023-04-07;
+239;Anna Sørensen;Aalborg;55;8675,24;2018-06-13;Invoice
+240;Anna Sørensen;Aalborg;25;36872,52;2026-01-10;"Said ""hello"""
