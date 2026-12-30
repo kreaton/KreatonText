@@ -1,8 +1,6 @@
-using System;
-using System.Linq;
+using System.IO;
 using System.Text;
 using KreatonText.Core;
-using Xunit;
 
 namespace KreatonText.Tests;
 
@@ -221,5 +219,74 @@ public class TextTests
         Assert.Single(f); Assert.Equal(7, f[0].Start);
         Assert.Equal(2, Folds.Find("<a>\n<b x='>'>\n</b>\n<br/>\n</a>", Languages.ById("xml")).Count);
         Assert.Equal(2, Folds.Find("def a():\n  if x:\n    y\n\nz", Languages.ById("python")).Count);
+    }
+}
+
+public class RegressionTests
+{
+    [Theory]
+    [InlineData("[1 // one\n, 2]")] [InlineData("{\"a\" // key\n: 1, // x\n\"b\": 2 // last\n}")] [InlineData("[ // first\n 1, /* two */ 2]")]
+    public void FormatKeepsPunctuationOutOfComments(string t)
+    {
+        var f = JsonOutline.Format(t, "  ", "\n");
+        Assert.Null(JsonOutline.Parse(f).Error);
+        Assert.Equal(JsonOutline.Minify(t), JsonOutline.Minify(f));
+        Assert.Equal(f, JsonOutline.Format(f, "  ", "\n"));
+    }
+
+    [Theory]
+    [InlineData("\"l1\nl2\",b\r\n1,2\r\n", "\r\n")] [InlineData("a,b\n1,2", "\n")] [InlineData("a,b\r1,2\r", "\r")]
+    public void NewRowsUseTheLineEndingOfTheFile(string t, string eol)
+    {
+        var table = CsvTable.Parse(t);
+        Assert.Equal(eol, table.NewLine);
+        var e = table.InsertRow(table.Rows.Count);
+        Assert.Equal(table.Rows.Count + 1, CsvTable.Parse(t.Insert(e.Offset, e.Text)).Rows.Count);
+    }
+
+    [Theory]
+    [InlineData(@"C:\foo\a.txt", @"C:\foo", true)] [InlineData(@"C:\foobar\a.txt", @"C:\foo", false)] [InlineData(@"c:\FOO\a.txt", @"C:\foo\", true)] [InlineData(@"C:\a.txt", @"C:\", true)]
+    public void PathsInsideAFolder(string path, string folder, bool inside) => Assert.Equal(inside, Folders.IsUnder(path, folder));
+
+    [Fact] public void PathsBelowAFolder()
+    {
+        Assert.Equal("", Folders.Below(@"C:\foo", @"C:\foo")); Assert.Equal(@"x\y", Folders.Below(@"C:\foo\x\y", @"C:\foo"));
+        Assert.Equal(@"C:\foobar", Folders.Below(@"C:\foobar", @"C:\foo")); Assert.Equal("x", Folders.Below(@"C:\x", @"C:\"));
+    }
+
+    [Fact] public void WalkSkipsBuildOutputAndSurvivesMissingFolders() => InTemp(dir =>
+    {
+        foreach (var f in new[] { @"a.txt", @"sub\b.txt", @"bin\c.txt", @"gone\d.txt" }) { Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(dir, f))!); File.WriteAllText(Path.Combine(dir, f), ""); }
+        var seen = new List<string>();
+        foreach (var f in Folders.Walk(dir)) { seen.Add(Path.GetFileName(f)); if (seen.Count == 1) Directory.Delete(Path.Combine(dir, "gone"), true); }
+        Assert.Equal(["a.txt", "b.txt"], seen);
+        Assert.Empty(Folders.Walk(Path.Combine(dir, "nothing")));
+    });
+
+    [Fact] public void PortableDataSurvivesUpdates() => InTemp(dir =>
+    {
+        var app = Directory.CreateDirectory(Path.Combine(dir, "current")).FullName;
+        Assert.Null(Store.PortableDir(app + "\\"));
+        File.WriteAllText(Path.Combine(app, "portable"), "");
+        Assert.Equal(Path.Combine(app, "data"), Store.PortableDir(app)); // an ordinary folder that happens to have this name
+        File.WriteAllText(Path.Combine(dir, "Update.exe"), "");
+        Assert.Null(Store.PortableDir(app)); // Velopack replaces this folder, so nothing in it counts
+        File.WriteAllText(Path.Combine(dir, ".portable"), "");
+        Assert.Equal(Path.Combine(dir, "data"), Store.PortableDir(app + "\\"));
+    });
+
+    [Fact] public void FilesSentBeforeTheWindowIsReadyAreOpenedLater()
+    {
+        SingleInstance.Deliver(new() { Files = ["a"] }); SingleInstance.Deliver(new() { Files = ["b"] });
+        var got = new List<string>();
+        SingleInstance.Handle(c => got.AddRange(c.Files));
+        SingleInstance.Deliver(new() { Files = ["c"] });
+        Assert.Equal(["a", "b", "c"], got);
+    }
+
+    static void InTemp(Action<string> test)
+    {
+        var dir = Directory.CreateTempSubdirectory("kt").FullName;
+        try { test(dir); } finally { Directory.Delete(dir, true); }
     }
 }

@@ -1,14 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using KreatonText.Core;
 
 namespace KreatonText.Views;
@@ -393,6 +388,15 @@ public sealed class CsvGrid : UserControl
         if (!_edit.Shown()) return;
         _edit.Show(false);
         Apply([_t.SetCell(_editRow, _editCol, _edit.Text ?? "")]);
+    }
+
+    /// <summary>Finishes a cell edit in progress, so that saving or closing includes it.</summary>
+    public void CommitEdit()
+    {
+        if (!_edit.Shown()) return;
+        bool focus = _edit.IsKeyboardFocused;
+        Commit();
+        if (focus) FocusGrid();
     }
 
     void OnEditKey(object s, KeyEventArgs e)

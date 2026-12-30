@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 
 namespace KreatonText.Core;
@@ -20,7 +17,8 @@ public sealed class CsvTable
 
     public string Text { get; }
     public char Delimiter { get; }
-    public string NewLine { get; }
+    /// <summary>The line ending of the first row, used for new rows. Line breaks inside quoted cells don't count.</summary>
+    public string NewLine { get; private set; } = Environment.NewLine;
     public List<CsvField[]> Rows { get; } = new();
     public int ColumnCount { get; private set; }
 
@@ -28,8 +26,6 @@ public sealed class CsvTable
     {
         Text = text;
         Delimiter = delimiter;
-        int nl = text.IndexOf('\n');
-        NewLine = nl < 0 ? Environment.NewLine : nl > 0 && text[nl - 1] == '\r' ? "\r\n" : "\n";
     }
 
     public static CsvTable Parse(string text, char? delimiter = null)
@@ -60,8 +56,10 @@ public sealed class CsvTable
                 if (i < n && text[i] is not ('\r' or '\n')) continue;
                 fields.Add(new(i, 0)); // a delimiter at the end of a line means one more, empty, field
             }
+            int end = i;
             if (i < n && text[i] == '\r') i++;
             if (i < n && text[i] == '\n') i++;
+            if (t.Rows.Count == 0 && i > end) t.NewLine = text[end..i];
             t.AddRow(fields);
         }
         return t;
@@ -149,7 +147,7 @@ public sealed class CsvTable
         var line = values == null ? new string(Delimiter, cols - 1) : string.Join(Delimiter, values.Select(v => Encode(v)));
         if (line.Length == 0) line = "\"\"";
         if (row < Rows.Count) return new(Rows[row][0].Start, 0, line + NewLine);
-        return Text.Length == 0 || Text[^1] == '\n' ? new(Text.Length, 0, line + NewLine) : new(Text.Length, 0, NewLine + line);
+        return Text.Length == 0 || Text[^1] is '\n' or '\r' ? new(Text.Length, 0, line + NewLine) : new(Text.Length, 0, NewLine + line);
     }
 
     /// <summary>Edits that delete rows, ordered last to first so that offsets stay valid.</summary>

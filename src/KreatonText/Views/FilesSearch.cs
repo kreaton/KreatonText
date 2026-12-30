@@ -1,17 +1,10 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.IO.Enumeration;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Threading;
 using KreatonText.Core;
 
 namespace KreatonText.Views;
@@ -22,7 +15,6 @@ public sealed record Hit(string Path, Doc? Doc, int Line, int Offset, int Length
 public sealed class FilesSearch : UserControl
 {
     const int MaxHits = 10_000;
-    static readonly HashSet<string> SkipDirs = new(StringComparer.OrdinalIgnoreCase) { ".git", ".svn", ".hg", ".vs", ".idea", "node_modules", "bin", "obj", "target", "dist", "__pycache__", ".venv" };
 
     readonly TextBox _find = new TextBox { Width = 260 }.Hint("Find in files"), _glob = new TextBox { Width = 150 }.Hint("*.sql;*.ps1");
     readonly ToggleButton _case, _word, _regex, _open;
@@ -101,11 +93,11 @@ public sealed class FilesSearch : UserControl
                 foreach (var d in docs)
                 {
                     if (d.Path != null) openPaths.Add(d.Path);
-                    if (!openOnly && (d.Path == null || !d.Path.StartsWith(folder!, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (!openOnly && (d.Path == null || !Folders.IsUnder(d.Path, folder!))) continue;
                     if (Wanted(d.Path == null ? d.Doc.Title : Path.GetFileName(d.Path))) One(d.Path ?? d.Doc.Title, d.Doc, d.Text.Text);
                 }
                 if (openOnly) return;
-                foreach (var f in Walk(folder!))
+                foreach (var f in Folders.Walk(folder!))
                 {
                     cts.Token.ThrowIfCancellationRequested();
                     if (hits >= MaxHits) break;
@@ -123,36 +115,19 @@ public sealed class FilesSearch : UserControl
         catch (OperationCanceledException) { return; }
         catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { error = "The pattern is too slow. "; }
         if (cts != _cts) return;
-        var items = groups.OrderBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => (TreeItem)new FileItem(g.Path, folder, g.Hits, o)).ToList();
+        var items = groups.OrderBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => (TreeItem)new FileItem(g.Path, folder, g.Hits)).ToList();
         _tree.SetRoots(items, true);
         _info.Text = error + (hits == 0 ? $"No results in {files:N0} files" : $"{hits:N0}{(hits >= MaxHits ? "+" : "")} results in {groups.Count:N0} of {files:N0} files");
     }
 
-    public static IEnumerable<string> Walk(string root)
-    {
-        var todo = new Stack<string>([root]);
-        while (todo.Count > 0)
-        {
-            var dir = todo.Pop();
-            string[] files, dirs;
-            try { files = Directory.GetFiles(dir); dirs = Directory.GetDirectories(dir); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
-            foreach (var f in files) yield return f;
-            foreach (var d in dirs.OrderDescending())
-                if (!SkipDirs.Contains(Path.GetFileName(d)) && !File.GetAttributes(d).HasFlag(FileAttributes.ReparsePoint)) todo.Push(d);
-        }
-    }
-
-    sealed class FileItem(string path, string? root, List<Hit> hits, SearchOptions o) : TreeItem
+    sealed class FileItem(string path, string? root, List<Hit> hits) : TreeItem
     {
         public override string Id => path;
         public override bool HasChildren => true;
         public override IEnumerable<TreeItem> Children => hits.Select(h => new HitItem(h));
         public override FrameworkElement Render()
         {
-            _ = o;
-            var dir = Path.GetDirectoryName(path) ?? "";
-            if (root != null && dir.StartsWith(root, StringComparison.OrdinalIgnoreCase)) dir = dir[root.Length..].TrimStart('\\', '/');
+            var dir = Folders.Below(Path.GetDirectoryName(path) ?? "", root);
             return Ui.Row(8, Ui.Badge(Languages.ForFile(path)), Ui.Text(Path.GetFileName(path), "title"), Ui.Text(dir, "dim"), Ui.Text(hits.Count.ToString("N0"), "dim"));
         }
     }

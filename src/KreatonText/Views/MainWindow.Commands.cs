@@ -1,17 +1,8 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Threading;
 using KreatonText.Core;
 
 namespace KreatonText.Views;
@@ -111,7 +102,7 @@ public sealed partial class MainWindow
         Add("shell", "Tools", "“Edit with KreatonText” in the Explorer menu", null, ShellMenu.Toggle, check: () => ShellMenu.Installed);
         Add("settings", "Tools", "Settings…", K(Key.OemComma), () => Dialogs.SettingsWindow(this, _s, ApplySettings));
         Add("keys", "Help", "Keyboard shortcuts", null, () => Dialogs.Keys(this, _cmds));
-        Add("about", "Help", "About KreatonText", null, () => _ = Dialogs.Ask(this, "About KreatonText", $"KreatonText {typeof(App).Assembly.GetName().Version?.ToString(3)}\n\nBuilt with .NET, WPF, AvalonEdit and TextMateSharp (MIT licence). Includes the JetBrains Mono font (SIL Open Font License).\n\nNot affiliated with JetBrains or Notepad++.", "OK"));
+        Add("about", "Help", "About KreatonText", null, () => AboutDialog.Show(this));
     }
 
     void ApplySettings()
@@ -146,6 +137,7 @@ public sealed partial class MainWindow
             if (c.Id == "exit") return; // Windows handles Alt+F4
             e.Handled = true;
             _altUsed = mods.HasFlag(ModifierKeys.Alt);
+            if (c.Group == "File") _active?.View?.CommitEdit(); // Ctrl+S while typing in a cell saves that cell too
             c.Run();
             return;
         }
@@ -278,7 +270,7 @@ public sealed partial class MainWindow
         _palette.Open(Entries, text);
         if (_s.Folder is { } dir && _folderFiles == null && Directory.Exists(dir))
         {
-            var files = await Task.Run(() => FilesSearch.Walk(dir).Take(50_000).ToList());
+            var files = await Task.Run(() => Folders.Walk(dir).Take(50_000).ToList());
             if (_s.Folder != dir) return;
             _folderFiles = files;
             _palette.Refresh();
@@ -293,8 +285,7 @@ public sealed partial class MainWindow
         void F(string p, int boost)
         {
             if (!seen.Add(p)) return;
-            var dir = Path.GetDirectoryName(p) ?? "";
-            if (_s.Folder != null && dir.StartsWith(_s.Folder, StringComparison.OrdinalIgnoreCase)) dir = dir[_s.Folder.Length..].TrimStart('\\', '/');
+            var dir = Folders.Below(Path.GetDirectoryName(p) ?? "", _s.Folder);
             l.Add(new(Path.GetFileName(p), dir, l.Count < 200 ? Ui.Badge(Languages.ForFile(p)) : new Icon("file", 15), () => OpenFile(p), boost));
         }
         foreach (var d in _docs) { if (d.Path != null) seen.Add(d.Path); l.Add(new(d.Title, "Open tab", Ui.Badge(d.Language), () => Activate(d), 60)); }

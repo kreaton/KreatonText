@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace KreatonText.Core;
 
 public readonly record struct Fold(int Start, int End, string Label);

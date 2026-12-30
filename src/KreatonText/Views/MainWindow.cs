@@ -1,12 +1,8 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -340,7 +336,7 @@ public sealed partial class MainWindow : Window
         }
         else if (d.Path != null)
         {
-            var rel = _s.Folder != null && d.Path.StartsWith(_s.Folder, StringComparison.OrdinalIgnoreCase) ? Path.GetRelativePath(Path.GetDirectoryName(_s.Folder) ?? _s.Folder, d.Path) : d.Path;
+            var rel = _s.Folder != null && Folders.IsUnder(d.Path, _s.Folder) ? Path.GetRelativePath(Path.GetDirectoryName(_s.Folder) ?? _s.Folder, d.Path) : d.Path;
             foreach (var p in rel.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries).TakeLast(6)) Crumb(p, null);
         }
         else Crumb(d.Title, null);

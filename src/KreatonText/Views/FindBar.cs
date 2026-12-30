@@ -1,11 +1,8 @@
-using System;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using KreatonText.Core;
 
@@ -93,7 +90,7 @@ public sealed class FindBar : UserControl
         if (d.Matches.Count > 0)
         {
             int at = _view.Editor.SelectionStart, i = d.Matches.FindIndex(m => m.Start >= at);
-            if (move) Select(i < 0 ? 0 : i, false);
+            if (move) Select(i < 0 ? 0 : i);
             else d.Current = i >= 0 && d.Matches[i] == (at, _view.Editor.SelectionLength) ? i : -1;
         }
         else if (_find.Text?.Length > 0 && !(_count.Tag is true)) Fail("No results");
@@ -118,11 +115,11 @@ public sealed class FindBar : UserControl
         if (m.Count == 0) return;
         int s = _view.Editor.SelectionStart, e = s + _view.Editor.SelectionLength;
         int i = dir > 0 ? m.FindIndex(x => x.Start >= e) : m.FindLastIndex(x => x.Start + x.Length <= s);
-        Select(i >= 0 ? i : dir > 0 ? 0 : m.Count - 1, true);
+        Select(i >= 0 ? i : dir > 0 ? 0 : m.Count - 1);
         Update();
     }
 
-    void Select(int i, bool center)
+    void Select(int i)
     {
         var d = _view.Decor;
         d.Current = i;

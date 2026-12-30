@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace KreatonText.Core;
@@ -279,8 +277,7 @@ public static class JsonOutline
     {
         var sb = new StringBuilder(text.Length * 2);
         int depth = 0;
-        bool lineStart = true, needBreak = false;
-        string? prev = null;
+        bool lineStart = true, needBreak = false, lineComment = false;
         void Break() { sb.Append(newline); for (int d = 0; d < depth; d++) sb.Append(indent); lineStart = true; needBreak = false; }
         var tokens = Tokens(text);
         for (int t = 0; t < tokens.Count; t++)
@@ -290,14 +287,17 @@ public static class JsonOutline
             {
                 if (sb.Length > 0 && !lineStart || needBreak) { if (sameLine) sb.Append(' '); else Break(); }
                 sb.Append(tok); lineStart = false; needBreak = true;
+                lineComment = tok.StartsWith("//");
                 continue;
             }
+            if (lineComment && tok is ("," or ":")) Break(); // on the same line it would become part of the comment
+            lineComment = false;
             switch (tok)
             {
                 case "{" or "[":
                     if (needBreak) Break();
                     sb.Append(tok); depth++;
-                    if (t + 1 < tokens.Count && tokens[t + 1].Text is "}" or "]") { sb.Append(tokens[++t].Text); depth--; lineStart = false; needBreak = depth == 0; prev = "}"; continue; }
+                    if (t + 1 < tokens.Count && tokens[t + 1].Text is "}" or "]") { sb.Append(tokens[++t].Text); depth--; lineStart = false; needBreak = depth == 0; continue; }
                     needBreak = true; lineStart = false; break;
                 case "}" or "]":
                     depth = System.Math.Max(0, depth - 1);
@@ -310,9 +310,7 @@ public static class JsonOutline
                     if (needBreak) Break();
                     sb.Append(tok); lineStart = false; needBreak = depth == 0; break;
             }
-            prev = tok;
         }
-        _ = prev;
         if (text.EndsWith('\n')) sb.Append(newline);
         return sb.ToString();
     }

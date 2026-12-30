@@ -1,13 +1,9 @@
-using System;
 using System.IO;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using KreatonText.Core;
 using KreatonText.Views;
-using Xunit;
 using static KreatonText.Tests.Wpf;
 
 namespace KreatonText.Tests;
@@ -18,10 +14,13 @@ public class UiTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, true);
     string Put(string name, string text) { var p = Path.Combine(_dir, name); File.WriteAllText(p, text); return p; }
 
-    MainWindow Win(Action<Settings>? s = null)
+    /// <summary>The real window, off screen and without taking the focus from other programs.</summary>
+    MainWindow Win(Action<Settings>? s = null, bool onScreen = false)
     {
         var store = new Store(Path.Combine(_dir, "data")); var set = store.LoadSettings(); s?.Invoke(set);
-        var w = new MainWindow(store, set, true); w.Topmost = true; w.Show(); w.Activate(); w.OpenFromArgs(new());
+        var w = new MainWindow(store, set, true) { ShowInTaskbar = false, Topmost = onScreen, ShowActivated = onScreen };
+        if (!onScreen) { w.WindowStartupLocation = WindowStartupLocation.Manual; w.Left = -20000; w.Top = 0; }
+        w.Show(); w.OpenFromArgs(new());
         return w;
     }
 
@@ -147,7 +146,6 @@ public class UiTests : IDisposable
         var p = Put("big.json", "[" + string.Join(",", Enumerable.Range(0, 200_000).Select(i => $"{{\"id\":{i},\"v\":[1,2]}}")) + "]");
         var w = Win(); var sw = System.Diagnostics.Stopwatch.StartNew(); var d = w.OpenFile(p)!; var opened = sw.Elapsed;
         while (d.View!.Info == null && sw.Elapsed.TotalSeconds < 20) { await Task.Delay(10); }
-       
         Assert.Equal(ViewMode.Rich, d.Mode); Assert.NotNull(d.View!.Info); Assert.Equal(200_001, d.View.Tree!.RowCount);
         Assert.True(sw.Elapsed.TotalSeconds < 6, sw.Elapsed.ToString());
         w.Close();
@@ -184,7 +182,7 @@ public class UiTests : IDisposable
 
     const ModifierKeys AS = ModifierKeys.Alt | ModifierKeys.Shift, C = ModifierKeys.Control;
 
-    async Task<(MainWindow, Doc, DocView)> Block(string text, string name = "b.txt") { var w = Win(); var d = w.OpenFile(Put(name, text))!; await Wait(); return (w, d, d.View!); }
+    async Task<(MainWindow, Doc, DocView)> Block(string text, string name = "b.txt", bool onScreen = false) { var w = Win(onScreen: onScreen); var d = w.OpenFile(Put(name, text))!; await Wait(); return (w, d, d.View!); }
 
     [Fact] public Task BlockSelectTypeAndDelete() => Run(async () =>
     {
@@ -227,9 +225,9 @@ public class UiTests : IDisposable
         w.Close();
     });
 
-    [Fact] public Task BlockSelectWithMouse() => Run(async () =>
+    [MouseFact] public Task BlockSelectWithMouse() => Run(async () =>
     {
-        var (w, d, v) = await Block("abcd\nefgh\nijkl\n");
+        var (w, d, v) = await Block("abcd\nefgh\nijkl\n", onScreen: true);
         var tv = v.Editor.TextArea.TextView; double cw = tv.WideSpaceWidth, lh = tv.DefaultLineHeight;
 
         Point P(int line, int col) => new(col * cw + 1, (line + 0.5) * lh);
@@ -267,5 +265,62 @@ public class UiTests : IDisposable
         w.Run("undo"); Assert.Equal("aa\nb\ncc\n", d.Text.Text);
         v.SelectBlock(1, 0, 3, 0); w.Run("duplicate"); w.Run("undo"); await Press(Key.Tab);
         w.Close();
+    });
+
+    [Fact] public Task SavingWhileEditingACellSavesTheCell() => Run(async () =>
+    {
+        var p = Put("a.csv", "a,b\n1,2\n"); var w = Win(); var d = w.OpenFile(p)!; await Wait();
+        d.View!.Grid!.FocusGrid(); await Type("9"); await Press(Key.S, C); await Wait();
+        Assert.Equal("a,b\n9,2\n", File.ReadAllText(p)); Assert.False(d.IsDirty);
+        await Type("8"); w.Close(); // closing keeps the cell too, in the session
+        var w2 = Win(); await Wait();
+        Assert.Equal("a,b\n8,2\n", w2.Docs.Single().Text.Text); Assert.True(w2.Docs[0].IsDirty);
+        w2.Close();
+    });
+
+    [Theory] [InlineData("{ not json")] [InlineData(null)]
+    public Task UnsavedTextSurvivesALostSessionFile(string? damaged) => Run(async () =>
+    {
+        var w = Win(); await Wait(); await Type("precious"); w.Close();
+        var session = Path.Combine(_dir, "data", "session.json");
+        if (damaged == null) File.Delete(session); else File.WriteAllText(session, damaged);
+        var w2 = Win(); await Wait();
+        Assert.Equal("precious", w2.Docs.Single().Text.Text); Assert.True(w2.Docs[0].IsDirty);
+        w2.Close();
+        var w3 = Win(); await Wait();
+        Assert.Equal("precious", w3.Docs.Single().Text.Text);
+        w3.Close();
+    });
+
+    [Fact] public Task TextTypedDuringASaveStaysUnsaved() => Run(async () =>
+    {
+        var p = Put("a.txt", "x"); var w = Win(); var d = w.OpenFile(p)!; await Wait();
+        d.Text.Insert(0, string.Concat(Enumerable.Repeat(new string('y', 98) + "\r\n", 100_000)));
+        var saving = w.Save(d);
+        bool during = !saving.IsCompleted;
+        d.Text.Insert(0, "late ");
+        Assert.True(await saving);
+        Assert.True(during, "the save was over before the test could type");
+        Assert.True(d.IsDirty); Assert.StartsWith("yyy", File.ReadAllText(p));
+        Assert.True(await w.Save(d)); Assert.False(d.IsDirty); Assert.StartsWith("late yyy", File.ReadAllText(p));
+        w.Close();
+    });
+
+    [Fact] public Task ShiftTwiceOpensSearchEverywhere() => Run(async () =>
+    {
+        var w = Win(); var d = w.OpenFile(Put("a.txt", "abc"))!; await Wait();
+        await Press(Key.LeftShift, times: 2); await Wait(100);
+        await Type("Duplicate line"); await Press(Key.Enter); await Wait(100);
+        Assert.Equal("abc\r\nabc", d.Text.Text);
+        w.Close();
+    });
+
+    [Fact] public Task AboutShowsVersionAndCredits() => Run(async () =>
+    {
+        var w = Win(); await Wait(50);
+        var about = AboutDialog.Make(w); about.Show(); await Wait(100);
+        Assert.StartsWith("v2.", BuildInfo.Display); Assert.NotNull(BuildInfo.BuildDate); Assert.Contains("Per Hejndorf", BuildInfo.Copyright);
+        Assert.True(about.ActualHeight > 300);
+        about.Close(); w.Close();
     });
 }

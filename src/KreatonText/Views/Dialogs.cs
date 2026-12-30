@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -29,7 +25,7 @@ public sealed class NumberBox : TextBox
 
 public static class Dialogs
 {
-    static Window Make(Window owner, string title, FrameworkElement body, double width)
+    internal static Window Make(Window owner, string title, FrameworkElement body, double width)
     {
         var w = new Window
         {

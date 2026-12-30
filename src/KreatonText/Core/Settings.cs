@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
@@ -58,7 +56,7 @@ public sealed class Session
     public string? Active { get; set; }
 }
 
-/// <summary>Everything KreatonText keeps on disk. Portable if a file named "portable" sits next to the exe.</summary>
+/// <summary>Everything KreatonText keeps on disk: in %APPDATA%, or beside the app when it is portable.</summary>
 public sealed class Store
 {
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
@@ -67,16 +65,25 @@ public sealed class Store
 
     public Store(string? dir = null)
     {
-        var exe = AppContext.BaseDirectory;
-        Dir = dir ?? (File.Exists(Path.Combine(exe, "portable")) ? Path.Combine(exe, "data")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KreatonText"));
+        Dir = dir ?? PortableDir(AppContext.BaseDirectory) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KreatonText");
         Directory.CreateDirectory(BackupDir);
     }
 
-    T Read<T>(string file) where T : new()
+    /// <summary>
+    /// The data folder of a portable copy, or null for an installed one. The portable zip has a ".portable" file; one named
+    /// "portable" next to the exe works too. Velopack replaces the folder "current" with every update, so data goes beside it.
+    /// </summary>
+    public static string? PortableDir(string exeDir)
     {
-        try { return JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(Dir, file))) ?? new(); }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return new(); }
+        var root = Path.TrimEndingDirectorySeparator(exeDir);
+        if (Path.GetFileName(root) == "current" && Path.GetDirectoryName(root) is { } up && File.Exists(Path.Combine(up, "Update.exe"))) root = up;
+        return File.Exists(Path.Combine(root, ".portable")) || File.Exists(Path.Combine(root, "portable")) ? Path.Combine(root, "data") : null;
+    }
+
+    T? Read<T>(string file) where T : class
+    {
+        try { return JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(Dir, file))); }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return null; }
     }
 
     void Write(string file, string text)
@@ -87,18 +94,22 @@ public sealed class Store
         File.Move(path + ".tmp", path, true);
     }
 
-    public Settings LoadSettings() => Read<Settings>("settings.json");
+    public Settings LoadSettings() => Read<Settings>("settings.json") ?? new();
     public void Save(Settings s) => Write("settings.json", JsonSerializer.Serialize(s, Json));
-    public Session LoadSession() => Read<Session>("session.json");
+    /// <summary>Null when there is no session file or it can't be read. The backups may still hold unsaved text then.</summary>
+    public Session? LoadSession() => Read<Session>("session.json");
     public void Save(Session s) => Write("session.json", JsonSerializer.Serialize(s, Json));
 
     public void SaveBackup(string id, string text) => Write(Path.Combine("backup", id + ".txt"), text);
     public string? LoadBackup(string id)
     {
-        try { return File.ReadAllText(Path.Combine(BackupDir, id + ".txt")); } catch (IOException) { return null; }
+        try { return File.ReadAllText(Path.Combine(BackupDir, id + ".txt")); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
     public void DeleteBackup(string id) { try { File.Delete(Path.Combine(BackupDir, id + ".txt")); } catch (IOException) { } }
 
+    public List<string> BackupIds() => Directory.GetFiles(BackupDir, "*.txt").OrderBy(File.GetLastWriteTimeUtc).Select(f => Path.GetFileNameWithoutExtension(f)!).ToList();
+
+    /// <summary>Deletes backups that belong to no tab. Only safe after the session was read.</summary>
     public void PruneBackups(ISet<string> keep)
     {
         foreach (var f in Directory.GetFiles(BackupDir, "*.txt"))

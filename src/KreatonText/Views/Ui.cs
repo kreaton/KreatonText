@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -77,7 +74,7 @@ public static class Ui
     public static T At<T>(this T c, int row, int col, int colSpan = 1) where T : UIElement { Grid.SetRow(c, row); Grid.SetColumn(c, col); Grid.SetColumnSpan(c, colSpan); return c; }
     public static T Dock<T>(this T c, Dock d) where T : UIElement { DockPanel.SetDock(c, d); return c; }
     public static T Tip<T>(this T c, string? tip) where T : FrameworkElement { c.ToolTip = tip; return c; }
-    public static T Hint<T>(this T c, string hint, string? icon = null) where T : TextBox { Look.SetHint(c, hint); Look.SetIcon(c, icon); return c; }
+    public static T Hint<T>(this T c, string hint, string? icon = null) where T : TextBox { Look.SetHint(c, hint); Look.SetIcon(c, icon); AutomationProperties.SetName(c, hint); return c; }
     public static T Code<T>(this T c) where T : FrameworkElement => c.Res(TextElement.FontFamilyProperty, "CodeFont");
     public static void Show(this UIElement e, bool on) => e.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     public static bool Shown(this UIElement e) => e.Visibility == Visibility.Visible;

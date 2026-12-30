@@ -1,15 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using KreatonText.Core;
@@ -27,12 +18,14 @@ public sealed partial class MainWindow
     // ---- Tabs ----
     Doc Add(Doc d, bool activate = true)
     {
-        d.Changed += () => { _tabs.Update(_docs, _active); if (d == _active) { UpdateTitle(); UpdateStatus(); } };
+        Watch(d);
         int at = _active == null ? _docs.Count : _docs.IndexOf(_active) + 1;
         _docs.Insert(at, d);
         if (activate) Activate(d); else _tabs.Update(_docs, _active);
         return d;
     }
+
+    void Watch(Doc d) => d.Changed += () => { _tabs.Update(_docs, _active); if (d == _active) { UpdateTitle(); UpdateStatus(); } };
 
     void Activate(Doc d, bool focus = true)
     {
@@ -82,12 +75,14 @@ public sealed partial class MainWindow
         if (d == null)
         {
             byte[] bytes;
+            DateTime time; // read before the content, so that a change in between is noticed
             try
             {
                 var info = new FileInfo(path);
                 if (!info.Exists) { Error("File not found", $"{path} does not exist."); return null; }
                 if (info.Length > 1_000_000_000) { Error("File too large", $"{info.Name} is {info.Length / 1e9:0.0} GB. KreatonText opens files up to 1 GB."); return null; }
                 if (!force && info.Length > 150_000_000) { AskOpen($"{info.Name} is {info.Length / 1e6:N0} MB. Opening it needs about {info.Length * 6 / 1e9:0.0} GB of memory and can be slow."); return null; }
+                time = info.LastWriteTimeUtc;
                 bytes = TextFile.ReadShared(path);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Error("Can't open file", e.Message); return null; }
@@ -95,7 +90,7 @@ public sealed partial class MainWindow
             var (text, enc) = TextFile.Decode(bytes);
             var spare = _docs.Count == 1 && _docs[0].IsEmptyUntitled ? _docs[0] : null;
             d = new Doc(Path.GetFileName(path), path, text);
-            d.SetEncoding(enc); d.SetPath(path); d.DiskTime = File.GetLastWriteTimeUtc(path);
+            d.SetEncoding(enc); d.SetPath(path); d.DiskTime = time;
             _s.AddRecent(path);
             Add(d);
             if (spare != null) Remove(spare);
@@ -176,14 +171,17 @@ public sealed partial class MainWindow
     async Task<bool> Write(Doc d, string path)
     {
         byte[] bytes;
+        long stamp = d.Stamp;
         try { bytes = TextFile.Encode(d.Text.Text, d.Encoding); }
         catch (EncoderFallbackException e)
         {
             var ch = e.CharUnknownHigh != 0 ? $"{e.CharUnknownHigh}{e.CharUnknownLow}" : e.CharUnknown.ToString();
             if (await Dialogs.Ask(this, "Encoding", $"“{ch}” and maybe other characters don't exist in {d.Encoding.Name} and would be lost.", "Save as UTF-8", "Cancel") != 0) return false;
             d.SetEncoding(FileEncoding.Utf8);
+            stamp = d.Stamp;
             bytes = Encoding.UTF8.GetBytes(d.Text.Text);
         }
+        _checking = true; // our own half-written file is not a change by another program
         try { await File.WriteAllBytesAsync(path, bytes); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -191,8 +189,10 @@ public sealed partial class MainWindow
             Error("Can't save file", ro ? $"{Path.GetFileName(path)} is read-only. Use Save as to save a copy." : e.Message + "\n\nYour text is still here. Use Save as to save it somewhere else.");
             return false;
         }
+        finally { _checking = false; }
         d.MarkSaved(File.GetLastWriteTimeUtc(path));
         _store.DeleteBackup(d.Id);
+        if (d.Stamp != stamp) d.ForceDirty(); // typed while the file was being written
         return true;
     }
 
@@ -232,6 +232,7 @@ public sealed partial class MainWindow
     {
         base.OnClosing(e);
         if (_exiting) return;
+        _active?.View?.CommitEdit();
         if (_keepSession && _s.RestoreSession)
         {
             try { SaveBackups(); SaveSession(); SaveWindow(); _exiting = true; return; }
@@ -239,13 +240,14 @@ public sealed partial class MainWindow
             {
                 e.Cancel = true;
                 if (await Dialogs.Ask(this, "Can't keep unsaved text", $"The session could not be stored: {x.Message}\n\nClosing now loses unsaved changes.", "Stay open", "Close anyway") == 1) { _exiting = true; _ = Dispatcher.BeginInvoke(Close); }
+                else Updater.CloseCancelled();
                 return;
             }
         }
         if (_docs.Any(d => d.IsDirty))
         {
             e.Cancel = true;
-            foreach (var d in _docs.Where(d => d.IsDirty).ToList()) if (!await Close(d)) return;
+            foreach (var d in _docs.Where(d => d.IsDirty).ToList()) if (!await Close(d)) { Updater.CloseCancelled(); return; }
             _exiting = true;
             _ = Dispatcher.BeginInvoke(Close); // closing again from inside OnClosing is not allowed
             return;
@@ -306,10 +308,16 @@ public sealed partial class MainWindow
     }
     bool _backupFailed;
 
+    public void ReportError(Exception e)
+    {
+        TryBackup();
+        _ = Dialogs.Ask(this, "Something went wrong", $"{e.Message}\n\nYour text is still here. Details are in crash.log in {_store.Dir}.", "OK");
+    }
+
     void RestoreSession()
     {
         if (!_keepSession || !_s.RestoreSession) return;
-        var session = _store.LoadSession();
+        if (_store.LoadSession() is not { } session) { RecoverBackups(); return; }
         var active = default(Doc);
         foreach (var t in session.Tabs)
         {
@@ -319,19 +327,40 @@ public sealed partial class MainWindow
             if (text == null)
             {
                 if (t.Path == null || !File.Exists(t.Path)) continue;
-                try { text = TextFile.DecodeAs(TextFile.ReadShared(t.Path), enc); time = File.GetLastWriteTimeUtc(t.Path); if (t.DiskTime != time) { var r = TextFile.Decode(TextFile.ReadShared(t.Path)); text = r.Text; enc = r.Encoding; } }
+                try 
+                {
+                    time = File.GetLastWriteTimeUtc(t.Path);
+                    var bytes = TextFile.ReadShared(t.Path);
+                    if (time == t.DiskTime) text = TextFile.DecodeAs(bytes, enc); else (text, enc) = TextFile.Decode(bytes);
+                }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
             }
             var d = new Doc(t.Title, t.Path, text) { Id = t.Id, Caret = t.Caret, Scroll = t.Scroll, Bookmarks = t.Bookmarks, DiskTime = time };
             d.SetEncoding(enc); d.SetLanguage(Languages.ById(t.Language), t.Path == null);
             if (Enum.TryParse<ViewMode>(t.View, out var m)) { d.Mode = m; d.ModeChosen = true; }
             if (dirty) { d.ForceDirty(); d.BackupStamp = d.Stamp; }
-            d.Changed += () => { _tabs.Update(_docs, _active); if (d == _active) { UpdateTitle(); UpdateStatus(); } };
+            Watch(d);
             _docs.Add(d);
             if (t.Id == session.Active) active = d;
         }
         _store.PruneBackups(_docs.Select(d => d.Id).ToHashSet());
         if (_docs.Count > 0) Activate(active ?? _docs[0]);
+    }
+
+    /// <summary>Without a session file nothing says which tab a backup belongs to, but the text itself is still there.</summary>
+    void RecoverBackups()
+    {
+        foreach (var id in _store.BackupIds())
+        {
+            if (_store.LoadBackup(id) is not { Length: > 0 } text) continue;
+            var d = new Doc($"Recovered {_docs.Count + 1}", null, text) { Id = id };
+            d.ForceDirty(); d.BackupStamp = d.Stamp;
+            Watch(d);
+            _docs.Add(d);
+        }
+        if (_docs.Count == 0) return;
+        Activate(_docs[0]);
+        _active!.View!.Banner("The list of open tabs could not be read. Unsaved text from the last session was recovered.");
     }
 
     // ---- Changes on disk ----
@@ -357,12 +386,13 @@ public sealed partial class MainWindow
         if (d.Path == null) return;
         try
         {
+            var time = File.GetLastWriteTimeUtc(d.Path);
             var b = TextFile.ReadShared(d.Path);
             var (text, enc) = as_ != null ? (TextFile.DecodeAs(b, as_), as_) : TextFile.Decode(b);
             bool atEnd = d.View != null && d.View.Editor.CaretOffset == d.Text.TextLength && d.Text.TextLength > 0;
             d.SetEncoding(enc);
             d.SetText(text);
-            d.MarkSaved(File.GetLastWriteTimeUtc(d.Path));
+            d.MarkSaved(time);
             if (atEnd) d.View!.GoTo(d.Text.TextLength); // follow growing log files
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Error("Can't reload file", e.Message); }

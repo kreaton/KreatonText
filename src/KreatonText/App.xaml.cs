@@ -1,14 +1,15 @@
-using System;
 using System.Windows;
-using Microsoft.Win32;
+using System.Windows.Threading;
 using KreatonText.Core;
 using KreatonText.Views;
+using Microsoft.Win32;
 
 namespace KreatonText;
 
 public partial class App : Application
 {
     static string _theme = "Dark";
+    bool _showingError;
     public static bool IsLight { get; private set; }
     public static event Action? ThemeChanged;
 
@@ -17,13 +18,25 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += OnError;
         var store = new Store(Args.DataDir);
         var w = new MainWindow(store, store.LoadSettings(), Args.KeepSession);
         MainWindow = w;
         w.Show();
         w.OpenFromArgs(Args);
-        SingleInstance.Received += a => Dispatcher.BeginInvoke(() => { w.OpenFromArgs(a); w.BringToFront(); });
+        SingleInstance.Handle(a => Dispatcher.BeginInvoke(() => { w.OpenFromArgs(a); w.BringToFront(); }));
         SystemEvents.UserPreferenceChanged += (_, _) => Dispatcher.BeginInvoke(() => { if (_theme == "System") SetTheme("System"); });
+    }
+
+    /// <summary>An error in one command must not close the editor and everything open in it.</summary>
+    void OnError(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        if (MainWindow is not MainWindow { IsLoaded: true } w) return; // the window never opened: let the app end
+        e.Handled = true;
+        Program.LogCrash(e.Exception);
+        if (_showingError) return;
+        _showingError = true;
+        try { w.ReportError(e.Exception); } finally { _showingError = false; }
     }
 
     public static void SetTheme(string name)

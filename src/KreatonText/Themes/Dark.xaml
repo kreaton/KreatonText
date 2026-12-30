@@ -7,6 +7,7 @@
   <SolidColorBrush x:Key="Hover" Color="#14FFFFFF"/>
   <SolidColorBrush x:Key="Press" Color="#24FFFFFF"/>
   <SolidColorBrush x:Key="Sel" Color="#33363C"/>
+  <SolidColorBrush x:Key="DlgButton" Color="#3A3D44"/>
   <SolidColorBrush x:Key="SelActive" Color="#2B436E"/>
   <SolidColorBrush x:Key="Accent" Color="#548AF7"/>
   <SolidColorBrush x:Key="AccentFill" Color="#3574F0"/>
