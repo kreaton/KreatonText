@@ -62,6 +62,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 ## Good to know
 
 - **Tools > "Edit with KreatonText" in the Explorer menu** adds the app to the right-click menu for files. Uninstalling removes it again.
+- **Tools > Use KreatonText for "Edit" in the Explorer menu** makes Windows' own **Edit** command open KreatonText instead of Notepad or PowerShell ISE, and adds **Edit** to text and code files that have none. File types where another program has taken over Edit are left alone, and so is what a double-click does. Choosing it again, or uninstalling, brings the original command back.
 - Settings, open tabs and unsaved text are in `%AppData%\KreatonText`.
 - **Portable:** unpack [KreatonText-win-Portable.zip](https://github.com/kreaton/KreatonText/releases/latest/download/KreatonText-win-Portable.zip) instead of installing. It keeps its settings in a `data` folder of its own, and needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 - If the window stays black (old graphics drivers, some remote desktops), start the app with `--software-rendering`.

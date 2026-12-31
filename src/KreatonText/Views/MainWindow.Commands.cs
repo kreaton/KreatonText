@@ -100,6 +100,7 @@ public sealed partial class MainWindow
         Add("copyfile", "Tools", "Copy file path", null, () => V(v => v.Copy(_active!.Path ?? _active.Title)));
         Add("reveal", "Tools", "Show in File Explorer", null, () => Reveal(_active!.Path!), on: () => _active?.Path != null);
         Add("shell", "Tools", "“Edit with KreatonText” in the Explorer menu", null, ShellMenu.Toggle, check: () => ShellMenu.Installed);
+        Add("editverb", "Tools", "Use KreatonText for “Edit” in the Explorer menu", null, EditVerb.Default.Toggle, check: () => EditVerb.Default.Installed);
         Add("settings", "Tools", "Settings…", K(Key.OemComma), () => Dialogs.SettingsWindow(this, _s, ApplySettings));
         Add("keys", "Help", "Keyboard shortcuts", null, () => Dialogs.Keys(this, _cmds));
         Add("about", "Help", "About KreatonText", null, () => AboutDialog.Show(this));
