@@ -159,11 +159,11 @@ public sealed partial class MainWindow : Window
     FrameworkElement BuildTitleBar()
     {
         var bar = new DockPanel { Height = 40 }.Res(Panel.BackgroundProperty, "IconShade");
-        // White on the coloured bar, in both themes. The text colours are set per button, because the menus that drop down use them too.
+        // White on the coloured bar, in both themes. The text colours of the theme are left alone, because menus and tooltips use them too.
         static Brush White(byte alpha) { var b = new SolidColorBrush(Color.FromArgb(alpha, 255, 255, 255)); b.Freeze(); return b; }
         bar.Resources["Hover"] = White(0x33); bar.Resources["Press"] = White(0x4D);
         T Click<T>(T c) where T : FrameworkElement { WindowChrome.SetIsHitTestVisibleInChrome(c, true); return c; }
-        T OnBar<T>(T c) where T : FrameworkElement { c.Resources["Fg"] = White(255); c.Resources["FgDim"] = White(0xE6); return Click(c); }
+        T OnBar<T>(T c) where T : FrameworkElement { c.SetValue(ForegroundProperty, Brushes.White); return Click(c); }
         var logo = new Image { Source = new BitmapImage(new Uri("pack://application:,,,/KreatonText;component/Assets/KreatonText.png")), Width = 20, Height = 20, Margin = new(12, 0, 8, 0), IsHitTestVisible = false };
         RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
         bar.Children.Add(logo.Dock(Dock.Left));
@@ -183,7 +183,7 @@ public sealed partial class MainWindow : Window
 
         var theme = OnBar(Ui.Tool("theme", "Switch light and dark", () => Run("theme"))); theme.Margin = new(4, 0, 10, 0);
         bar.Children.Add(theme.Dock(Dock.Right));
-        var search = new Button { Focusable = false, Content = Ui.Row(8, new Icon("search", 14), Ui.Text("Search everywhere"), Ui.Text("Shift Shift", "dim")) }.Cls("tool").Tip("Files and commands (Ctrl+P)");
+        var search = new Button { Focusable = false, Content = Ui.Row(8, new Icon("search", 14), Ui.Text("Search everywhere"), new TextBlock { Text = "Shift Shift", Opacity = 0.8, VerticalAlignment = VerticalAlignment.Center }) }.Cls("tool").Tip("Files and commands (Ctrl+P)");
         search.Click += (_, _) => Run("palette");
         bar.Children.Add(OnBar(search).Dock(Dock.Right));
         bar.Children.Add(new Border { Background = Brushes.Transparent });

@@ -52,7 +52,10 @@ public class UiTests : IDisposable
             Assert.IsType<System.Windows.Media.LinearGradientBrush>(bar.Background);
             var top = (System.Windows.Controls.MenuItem)menu.Items[0];
             Assert.Equal("#FFFFFFFF", top.Foreground.ToString());
-            Assert.All(bar.Children.OfType<System.Windows.Controls.Button>(), b => Assert.EndsWith("FFFFFF", b.Foreground.ToString()));
+            Assert.All(bar.Children.OfType<System.Windows.Controls.Button>(), b => Assert.Equal("#FFFFFFFF", b.Foreground.ToString()));
+            var tip = new System.Windows.Controls.ToolTip { Content = "Tip", PlacementTarget = bar.Children.OfType<System.Windows.Controls.Button>().Last(), IsOpen = true };
+            Assert.Equal(Ui.Brush("Fg").ToString(), tip.Foreground.ToString());
+            tip.IsOpen = false;
             var item = top.Items.OfType<System.Windows.Controls.MenuItem>().First();
             Assert.Equal(Ui.Brush("Fg").ToString(), item.Foreground.ToString());
         }
