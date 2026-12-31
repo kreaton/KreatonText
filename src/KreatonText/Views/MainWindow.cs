@@ -158,8 +158,12 @@ public sealed partial class MainWindow : Window
 
     FrameworkElement BuildTitleBar()
     {
-        var bar = new DockPanel { Height = 40, Background = Brushes.Transparent };
+        var bar = new DockPanel { Height = 40 }.Res(Panel.BackgroundProperty, "IconShade");
+        // White on the coloured bar, in both themes. The text colours are set per button, because the menus that drop down use them too.
+        static Brush White(byte alpha) { var b = new SolidColorBrush(Color.FromArgb(alpha, 255, 255, 255)); b.Freeze(); return b; }
+        bar.Resources["Hover"] = White(0x33); bar.Resources["Press"] = White(0x4D);
         T Click<T>(T c) where T : FrameworkElement { WindowChrome.SetIsHitTestVisibleInChrome(c, true); return c; }
+        T OnBar<T>(T c) where T : FrameworkElement { c.Resources["Fg"] = White(255); c.Resources["FgDim"] = White(0xE6); return Click(c); }
         var logo = new Image { Source = new BitmapImage(new Uri("pack://application:,,,/KreatonText;component/Assets/KreatonText.png")), Width = 20, Height = 20, Margin = new(12, 0, 8, 0), IsHitTestVisible = false };
         RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
         bar.Children.Add(logo.Dock(Dock.Left));
@@ -168,7 +172,7 @@ public sealed partial class MainWindow : Window
 
         Button Cap(Icon icon, string tip, Action a, params string[] cls)
         {
-            var b = Click(new Button { Content = icon, Focusable = false }.Cls(["tool", "caption", .. cls]));
+            var b = OnBar(new Button { Content = icon, Focusable = false }.Cls(["tool", "caption", .. cls]));
             System.Windows.Automation.AutomationProperties.SetName(b, tip);
             b.Click += (_, _) => a();
             return b;
@@ -177,11 +181,11 @@ public sealed partial class MainWindow : Window
         bar.Children.Add((_maxButton = Cap(_maxIcon, "Maximize", ToggleMaximized)).Dock(Dock.Right));
         bar.Children.Add(Cap(new("min", 12), "Minimize", () => WindowState = WindowState.Minimized).Dock(Dock.Right));
 
-        var theme = Click(Ui.Tool("theme", "Switch light and dark", () => Run("theme"))); theme.Margin = new(4, 0, 10, 0);
+        var theme = OnBar(Ui.Tool("theme", "Switch light and dark", () => Run("theme"))); theme.Margin = new(4, 0, 10, 0);
         bar.Children.Add(theme.Dock(Dock.Right));
         var search = new Button { Focusable = false, Content = Ui.Row(8, new Icon("search", 14), Ui.Text("Search everywhere"), Ui.Text("Shift Shift", "dim")) }.Cls("tool").Tip("Files and commands (Ctrl+P)");
         search.Click += (_, _) => Run("palette");
-        bar.Children.Add(Click(search).Dock(Dock.Right));
+        bar.Children.Add(OnBar(search).Dock(Dock.Right));
         bar.Children.Add(new Border { Background = Brushes.Transparent });
         return bar;
     }

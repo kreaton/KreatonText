@@ -128,6 +128,11 @@
     </Style></Setter.Value></Setter>
   </Style>
 
+  <!-- The title bar: the colours of the t in the app icon, a little darker so that white text is easy to read on them -->
+  <LinearGradientBrush x:Key="IconShade" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#5252E6"/><GradientStop Color="#A03ACC" Offset="0.5"/><GradientStop Color="#C94A3C" Offset="1"/>
+  </LinearGradientBrush>
+
   <!-- Menus -->
   <Style TargetType="Menu"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Fg}"/></Style>
   <Style TargetType="ContextMenu">
@@ -166,7 +171,7 @@
   </ControlTemplate>
   <Style TargetType="MenuItem">
     <Setter Property="Foreground" Value="{DynamicResource Fg}"/><Setter Property="Template" Value="{StaticResource MenuSub}"/>
-    <Style.Triggers><Trigger Property="Role" Value="TopLevelHeader"><Setter Property="Template" Value="{StaticResource MenuTop}"/></Trigger><Trigger Property="Role" Value="TopLevelItem"><Setter Property="Template" Value="{StaticResource MenuTop}"/></Trigger></Style.Triggers>
+    <Style.Triggers><Trigger Property="Role" Value="TopLevelHeader"><Setter Property="Template" Value="{StaticResource MenuTop}"/><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="Role" Value="TopLevelItem"><Setter Property="Template" Value="{StaticResource MenuTop}"/><Setter Property="Foreground" Value="White"/></Trigger></Style.Triggers>
   </Style>
 
   <!-- Choices -->

@@ -38,6 +38,37 @@ public class UiTests : IDisposable
         w.Close();
     });
 
+    /// <summary>The title bar has the colours of the icon and white text. What drops down from it keeps the colours of the theme.</summary>
+    [Theory] [InlineData("Dark")] [InlineData("Light")]
+    public Task TitleBarIsWhiteOnTheIconColours(string theme) => Run(async () =>
+    {
+        var w = Win();
+        App.SetTheme(theme);
+        try
+        {
+            await Wait();
+            var menu = Inside<System.Windows.Controls.Menu>(w).First();
+            var bar = (System.Windows.Controls.DockPanel)menu.Parent;
+            Assert.IsType<System.Windows.Media.LinearGradientBrush>(bar.Background);
+            var top = (System.Windows.Controls.MenuItem)menu.Items[0];
+            Assert.Equal("#FFFFFFFF", top.Foreground.ToString());
+            Assert.All(bar.Children.OfType<System.Windows.Controls.Button>(), b => Assert.EndsWith("FFFFFF", b.Foreground.ToString()));
+            var item = top.Items.OfType<System.Windows.Controls.MenuItem>().First();
+            Assert.Equal(Ui.Brush("Fg").ToString(), item.Foreground.ToString());
+        }
+        finally { App.SetTheme("Dark"); w.Close(); }
+    });
+
+    static IEnumerable<T> Inside<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var c = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (c is T t) yield return t;
+            foreach (var x in Inside<T>(c)) yield return x;
+        }
+    }
+
     [Fact] public Task LineCommands() => Run(async () =>
     {
         var w = Win(); var d = w.OpenFile(Put("a.rs", "one\r\ntwo\r\nthree"))!; await Wait();
