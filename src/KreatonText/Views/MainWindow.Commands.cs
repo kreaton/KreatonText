@@ -95,7 +95,7 @@ public sealed partial class MainWindow
         Add("nexttab", "View", "Next tab", K(Key.Tab), () => StepTab(1), alt: K(Key.PageDown));
         Add("prevtab", "View", "Previous tab", K(Key.Tab, C | S), () => StepTab(-1), alt: K(Key.PageUp));
 
-        Add("format", "Tools", "Format JSON", K(Key.M, C | A), () => V(v => { if (v.FormatJson()) v.LanguageChanged(); }), on: Json);
+        Add("format", "Tools", "Format JSON or XML", K(Key.M, C | A), () => V(v => { if (v.Format()) v.LanguageChanged(); }), on: Structured);
         Add("minify", "Tools", "Minify JSON", null, () => V(v => v.FormatJson(true)), on: Json);
         Add("copypath", "Tools", "Copy JSON path or XPath at cursor", K(Key.C, C | A), () => V(v => { if ((v.CurrentNode?.Path ?? v.CurrentXml?.Path) is { } path) v.Copy(path); }), on: Structured);
         Add("copyfile", "Tools", "Copy file path", null, () => V(v => v.Copy(_active!.Path ?? _active.Title)));

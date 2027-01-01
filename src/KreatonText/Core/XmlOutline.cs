@@ -1,3 +1,6 @@
+using System.Text;
+using System.Text.RegularExpressions;
+
 namespace KreatonText.Core;
 
 public enum XmlKind { Element, Attribute, Text }
@@ -67,11 +70,153 @@ public sealed record XmlParseResult(XmlNode? Root, ParseError? Error);
 /// Position-tracking XML parser. Everything read before an error is kept, so the structure stays usable while the user
 /// is in the middle of typing. Comments, processing instructions and the DOCTYPE are skipped, and no DTD is ever loaded.
 /// </summary>
-public static class XmlOutline
+public static partial class XmlOutline
 {
     public const int MaxDepth = 1000;
 
     public static XmlParseResult Parse(string text) => new Parser(text).Run();
+
+    static bool At(string s, int i, string t) => string.CompareOrdinal(s, i, t, 0, t.Length) == 0;
+
+    /// <summary>Where the DOCTYPE that starts at i ends, or -1.</summary>
+    static int DocTypeEnd(string s, int i)
+    {
+        bool inside = false; // between [ and ], where the declarations have a '>' of their own
+        for (i += 9; i < s.Length; i++)
+        {
+            char c = s[i];
+            int e = i;
+            if (At(s, i, "<!--")) { e = s.IndexOf("-->", i + 4, StringComparison.Ordinal); if (e >= 0) e += 2; }
+            else if (At(s, i, "<?")) { e = s.IndexOf("?>", i, StringComparison.Ordinal); if (e >= 0) e++; }
+            else if (c is '"' or '\'') e = s.IndexOf(c, i + 1);
+            else if (c == '[') inside = true;
+            else if (c == ']') inside = false;
+            else if (c == '>' && !inside) return i + 1;
+            if (e < 0) return -1;
+            i = e;
+        }
+        return -1;
+    }
+
+    // ---- Formatting. Only moves the white space between tags, so text, attributes, entities and comments survive. ----
+
+    enum TokenKind { Open, Close, Empty, Text, CData, Comment, Other }
+
+    /// <param name="Lines">For text that is only white space: the line breaks in it. Otherwise -1.</param>
+    record struct Token(TokenKind Kind, int Start, int End, int Lines = -1);
+
+    /// <summary>
+    /// Puts each element on a line of its own, indented by its depth. An element that contains text, or has
+    /// xml:space="preserve", keeps its content exactly, because white space can mean something there.
+    /// The text must be well-formed.
+    /// </summary>
+    public static string Format(string text, string indent, string newline)
+    {
+        var tokens = Tokens(text);
+
+        // For each start tag its end tag, and whether the content must stay as it is
+        var close = new int[tokens.Count];
+        var keep = new bool[tokens.Count];
+        var open = new Stack<(int Token, bool Nodes)>();
+        for (int t = 0; t < tokens.Count; t++)
+        {
+            var k = tokens[t];
+            if (k.Kind == TokenKind.Close) { var (o, nodes) = open.Pop(); close[o] = t; keep[o] |= !nodes; }
+            else if (open.Count > 0)
+            {
+                if (k.Kind == TokenKind.CData || k is { Kind: TokenKind.Text, Lines: < 0 }) keep[open.Peek().Token] = true;
+                else if (k.Kind != TokenKind.Text) { var (o, _) = open.Pop(); open.Push((o, true)); }
+            }
+            if (k.Kind == TokenKind.Open) { open.Push((t, false)); keep[t] = KeepsSpace().IsMatch(text.AsSpan(k.Start, k.End - k.Start)); }
+        }
+
+        var sb = new StringBuilder(text.Length * 2);
+        if (text.StartsWith('\uFEFF')) sb.Append('\uFEFF');
+        int depth = 0, lines = 1;
+        bool first = true, afterOther = false;
+        for (int t = 0; t < tokens.Count; t++)
+        {
+            var k = tokens[t];
+            if (k.Kind == TokenKind.Text) { lines = k.Lines; continue; }
+            if (k.Kind == TokenKind.Close) depth--;
+            if (!first)
+            {
+                // A comment after something on the same line stays there. One empty line between elements is kept.
+                if (k.Kind == TokenKind.Comment && lines == 0 && !afterOther) sb.Append(' ');
+                else
+                {
+                    if (lines > 1 && k.Kind != TokenKind.Close && tokens[t - 2].Kind != TokenKind.Open) sb.Append(newline);
+                    sb.Append(newline); Indent();
+                }
+            }
+            first = false;
+            afterOther = k.Kind == TokenKind.Other;
+            lines = 0;
+            if (k.Kind is TokenKind.Open or TokenKind.Empty or TokenKind.Comment) Aligned(k); else sb.Append(text, k.Start, k.End - k.Start);
+            if (k.Kind != TokenKind.Open) continue;
+            if (!keep[t]) { depth++; continue; }
+            sb.Append(text, k.End, tokens[close[t]].End - k.End);
+            t = close[t];
+        }
+        if (text.EndsWith('\n')) sb.Append(newline);
+        return sb.ToString();
+
+        void Indent() { for (int d = 0; d < depth; d++) sb.Append(indent); }
+
+        // The next lines of a tag or comment move along with its first line. Attribute values are left alone.
+        void Aligned(Token k)
+        {
+            int line = k.Start;
+            while (line > 0 && text[line - 1] is ' ' or '\t') line--;
+            var old = text.AsSpan(line, k.Start - line);
+            bool alone = line == 0 || text[line - 1] is '\n' or '\r';
+            char quote = '\0';
+            for (int i = k.Start; i < k.End; i++)
+            {
+                char c = text[i];
+                sb.Append(c);
+                if (k.Kind != TokenKind.Comment) { if (quote != 0) { if (c == quote) quote = '\0'; } else if (c is '"' or '\'') quote = c; }
+                if (c == '\n' && quote == 0 && alone && text.AsSpan(i + 1, k.End - i - 1).StartsWith(old)) { Indent(); i += old.Length; }
+            }
+        }
+    }
+
+    [GeneratedRegex("""\sxml:space\s*=\s*["']preserve["']""")] private static partial Regex KeepsSpace();
+
+    static List<Token> Tokens(string s)
+    {
+        var list = new List<Token>();
+        int i = s.StartsWith('\uFEFF') ? 1 : 0;
+        while (i < s.Length)
+        {
+            int st = i;
+            if (s[i] != '<')
+            {
+                i = s.IndexOf('<', i);
+                if (i < 0) i = s.Length;
+                var text = s.AsSpan(st, i - st);
+                list.Add(new(TokenKind.Text, st, i, text.IsWhiteSpace() ? text.Count('\n') : -1));
+                continue;
+            }
+            int To(string end, int from) { int e = s.IndexOf(end, from, StringComparison.Ordinal); return e < 0 ? s.Length : e + end.Length; }
+            TokenKind kind;
+            if (At(s, i, "<!--")) { kind = TokenKind.Comment; i = To("-->", i + 4); }
+            else if (At(s, i, "<![CDATA[")) { kind = TokenKind.CData; i = To("]]>", i); }
+            else if (At(s, i, "<?")) { kind = TokenKind.Other; i = To("?>", i); }
+            else if (At(s, i, "<!")) { kind = TokenKind.Other; i = DocTypeEnd(s, i); if (i < 0) i = s.Length; }
+            else if (At(s, i, "</")) { kind = TokenKind.Close; i = To(">", i); }
+            else
+            {
+                char q = '\0';
+                for (i++; i < s.Length && (q != 0 || s[i] != '>'); i++)
+                    if (q != 0) { if (s[i] == q) q = '\0'; } else if (s[i] is '"' or '\'') q = s[i];
+                i = Math.Min(i + 1, s.Length);
+                kind = s[i - 2] == '/' ? TokenKind.Empty : TokenKind.Open;
+            }
+            list.Add(new(kind, st, i));
+        }
+        return list;
+    }
 
     sealed class ParseException(int offset, string message) : Exception(message)
     {
@@ -118,7 +263,7 @@ public static class XmlOutline
             }
         }
 
-        bool At(string t) => string.CompareOrdinal(s, _i, t, 0, t.Length) == 0;
+        bool At(string t) => XmlOutline.At(s, _i, t);
 
         void SkipPast(string end, int start, string error)
         {
@@ -252,19 +397,9 @@ public static class XmlOutline
         {
             int st = _i;
             if (_root != null) throw new ParseException(st, "The DOCTYPE must come before the root element");
-            bool inside = false; // between [ and ], where the declarations have a '>' of their own
-            for (_i += 9; _i < s.Length; _i++)
-            {
-                char c = s[_i];
-                if (At("<!--")) { int e = s.IndexOf("-->", _i + 4, StringComparison.Ordinal); if (e < 0) break; _i = e + 2; }
-                else if (At("<?")) { int e = s.IndexOf("?>", _i, StringComparison.Ordinal); if (e < 0) break; _i = e + 1; }
-                else if (c is '"' or '\'') { int e = s.IndexOf(c, _i + 1); if (e < 0) break; _i = e; }
-                else if (c == '[') inside = true;
-                else if (c == ']') inside = false;
-                else if (c == '>' && !inside) { _i++; return; }
-            }
-            _i = s.Length;
-            throw new ParseException(st, "The DOCTYPE is never closed");
+            int end = DocTypeEnd(s, st);
+            _i = end < 0 ? s.Length : end;
+            if (end < 0) throw new ParseException(st, "The DOCTYPE is never closed");
         }
 
         /// <summary>Every '&amp;' must start a reference such as &amp;amp; or &amp;#230;.</summary>

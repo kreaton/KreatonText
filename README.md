@@ -31,7 +31,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 
 - Highlights about 45 languages: Batch, PowerShell, SQL, Rust, Markdown, C#, JSON, XML, YAML, TOML, Python and more
 - **JSON**: a structure view you can filter and click to jump to the text, breadcrumbs, copy path, format, minify and the position of errors. Also reads JSON with comments and JSON Lines
-- **XML**: the same structure view for elements, attributes and text, with XPath and the position of errors. Also for XAML, SVG, project and config files
+- **XML**: the same structure view for elements, attributes and text, with XPath, format and the position of errors. Also for XAML, SVG, project and config files
 - **CSV**: a table where you can edit, sort, filter, add and remove rows and columns, and paste from Excel. Only the cells you change are rewritten
 - Block (column) selection and editing, and a column editor that fills in text or number sequences
 - Tabs, a folder panel, a structure panel, folding and bookmarks
@@ -57,7 +57,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 | Ctrl+F2, F2 | Set a bookmark, go to the next one |
 | F3, Shift+F3 | Find next, previous |
 | Ctrl+Shift+F | Find in files |
-| Ctrl+Alt+M | Format JSON |
+| Ctrl+Alt+M | Format JSON or XML |
 | Alt+1, Alt+7 | Files panel, structure panel |
 
 ## Good to know

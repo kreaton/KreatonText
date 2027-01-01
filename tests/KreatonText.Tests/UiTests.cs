@@ -137,6 +137,8 @@ public class UiTests : IDisposable
         w.Run("undo"); await Wait(800);
         Assert.Null(v.Info!.Xml!.Error);
         w.Run("structure"); w.Run("cycleview"); Assert.Equal(ViewMode.Rich, d.Mode); await Wait();
+        d.Text.Text = "<a><b>1</b></a>"; w.Run("format"); Assert.Equal("<a>\r\n    <b>1</b>\r\n</a>", d.Text.Text.ReplaceLineEndings("\r\n"));
+        d.Text.Text = "<a><B></a>"; Assert.False(v.Format()); Assert.Equal("<a><B></a>", d.Text.Text);
         w.Close();
     });
 

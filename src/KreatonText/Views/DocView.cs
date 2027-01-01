@@ -181,7 +181,7 @@ public sealed partial class DocView : UserControl
                 Doc.Mode = ViewMode.Rich; // very long lines are slow to lay out as text, the tree is not
                 Banner("This JSON is on very long lines, so it opened as structure only.", ("Format it", () => { FormatJson(); LanguageChanged(); SetMode(ViewMode.Split); }));
             }
-            else if (l.IsXml()) { Doc.Mode = ViewMode.Rich; Banner("This XML is on very long lines, so it opened as structure only."); }
+            else if (l.IsXml()) { Doc.Mode = ViewMode.Rich; Banner("This XML is on very long lines, so it opened as structure only.", ("Format it", () => { FormatXml(); LanguageChanged(); SetMode(ViewMode.Split); })); }
             else if (l != Languages.Csv) Banner("This file has very long lines. Highlighting is off and scrolling may be slow.");
         }
         else if (plain && (l.Scope != null || l == Languages.Csv)) Banner("Highlighting and folding are off for this file because of its size.");
@@ -297,7 +297,7 @@ public sealed partial class DocView : UserControl
                 left.Children.Add(Ui.Tool("expand", "Expand all", () => Tree?.ExpandAll()));
                 left.Children.Add(Ui.Tool("collapse", "Collapse all", () => Tree?.CollapseAll()));
             }
-            if (Doc.Language.IsJson()) left.Children.Add(Ui.Tool("format", "Format JSON (Ctrl+Alt+M)", () => FormatJson()));
+            left.Children.Add(Ui.Tool("format", $"Format {(Doc.Language.IsXml() ? "XML" : "JSON")} (Ctrl+Alt+M)", () => Format()));
             left.Children.Add(_jsonInfo);
             dock.Children.Add(left.Dock(Dock.Left));
         }
@@ -466,9 +466,32 @@ public sealed partial class DocView : UserControl
     {
         var text = Doc.Text.Text;
         var r = JsonOutline.Parse(text, Doc.Language == Languages.JsonLines);
-        if (r.Error != null || r.Root == null) { Banner(r.Error == null ? "There is no JSON to format." : $"Can't format: {r.Error.Message.ToLowerInvariant()} on line {Doc.Text.GetLocation(r.Error.Offset).Line}."); return false; }
-        var nl = TextFile.EolName(text) switch { "LF" => "\n", "" => _s.NewFileEol == "LF" ? "\n" : "\r\n", _ => "\r\n" };
-        Doc.SetText(minify || Doc.Language == Languages.JsonLines ? JsonOutline.Minify(text, nl) : JsonOutline.Format(text, _s.InsertSpaces ? new string(' ', _s.TabSize) : "\t", nl));
+        if (CantFormat(r.Root != null, r.Error, "JSON")) return false;
+        var nl = FormatEol(text);
+        Doc.SetText(minify || Doc.Language == Languages.JsonLines ? JsonOutline.Minify(text, nl) : JsonOutline.Format(text, FormatIndent, nl));
+        return true;
+    }
+
+    public bool FormatXml()
+    {
+        var text = Doc.Text.Text;
+        var r = XmlOutline.Parse(text);
+        if (CantFormat(r.Root != null, r.Error, "XML")) return false;
+        var formatted = XmlOutline.Format(text, FormatIndent, FormatEol(text));
+        if (formatted != text) Doc.SetText(formatted);
+        return true;
+    }
+
+    /// <summary>Formats JSON or XML.</summary>
+    public bool Format() => Doc.Language.IsXml() ? FormatXml() : FormatJson();
+
+    string FormatIndent => _s.InsertSpaces ? new string(' ', _s.TabSize) : "\t";
+    string FormatEol(string text) => TextFile.EolName(text) switch { "LF" => "\n", "" => _s.NewFileEol == "LF" ? "\n" : "\r\n", _ => "\r\n" };
+
+    bool CantFormat(bool any, ParseError? error, string what)
+    {
+        if (any && error == null) return false;
+        Banner(error == null ? $"There is no {what} to format." : $"Can't format, line {Doc.Text.GetLocation(error.Offset).Line}: {error.Message}.");
         return true;
     }
 

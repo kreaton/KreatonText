@@ -88,6 +88,37 @@ public class XmlTests
     [Fact] public void KeepsStructureBeforeError() => Assert.Equal(2, XmlOutline.Parse("<a><b>1</b><c><d>").Root!.Children.Count);
     [Fact] public void DeepNestingIsAnErrorNotACrash() => Assert.NotNull(XmlOutline.Parse(string.Concat(Enumerable.Repeat("<a>", 200_000))).Error);
 
+    [Fact] public void FormatIndentsElementsAndKeepsText()
+    {
+        const string t = "<?xml version='1.0'?><!-- top --><!DOCTYPE a [<!ENTITY x \"y\">]><a  b = '1'><!-- c --><d>x &amp; <i>y</i> z</d><e/><f> </f><g><h>1</h></g>\n\n\n<p xml:space=\"preserve\"> <q/> </p><r><![CDATA[ > ]]></r></a>\n";
+        var f = XmlOutline.Format(t, "  ", "\n");
+        Assert.Equal("<?xml version='1.0'?>\n<!-- top -->\n<!DOCTYPE a [<!ENTITY x \"y\">]>\n<a  b = '1'> <!-- c -->\n  <d>x &amp; <i>y</i> z</d>\n  <e/>\n  <f> </f>\n  <g>\n    <h>1</h>\n  </g>\n\n  <p xml:space=\"preserve\"> <q/> </p>\n  <r><![CDATA[ > ]]></r>\n</a>\n", f);
+        Assert.Equal(f, XmlOutline.Format(f, "  ", "\n"));
+    }
+
+    [Fact] public void FormatMovesAttributeLinesAlongWithTheirTag() =>
+        Assert.Equal("<a>\r\n  <b>\r\n    <c x='1'\r\n       y='2\r\n            3' />\r\n  </b>\r\n</a>",
+            XmlOutline.Format("<a>\r\n    <b>\r\n        <c x='1'\r\n           y='2\r\n            3' />\r\n    </b>\r\n</a>", "  ", "\r\n"));
+
+    [Fact] public void FormatIsLosslessOnRandomXml()
+    {
+        var rnd = new Random(1);
+        string Gen(int d) => (d > 4 ? rnd.Next(5) : rnd.Next(9)) switch
+        {
+            0 => "<e/>", 1 => "<t>a &lt; b</t>", 2 => "<!-- <x> ' -->", 3 => "<?p '> ?>", 4 => "<c k='>' l=\"'/\"><![CDATA[ </c> ]]></c>",
+            5 => "<m> mixed " + Gen(d + 1) + " </m>",
+            _ => "<n>" + string.Concat(Enumerable.Range(0, rnd.Next(4)).Select(_ => Gen(d + 1) + new[] { "", "\n", " ", "\n\n  " }[rnd.Next(4)])) + "</n>"
+        };
+        for (int i = 0; i < 1000; i++)
+        {
+            var x = "<r>" + Gen(0) + Gen(0) + "</r>";
+            var f = XmlOutline.Format(x, "\t", "\n");
+            Assert.Null(XmlOutline.Parse(f).Error);
+            Assert.True(System.Xml.Linq.XNode.DeepEquals(System.Xml.Linq.XDocument.Parse(x), System.Xml.Linq.XDocument.Parse(f)), x + "\n=>\n" + f);
+            Assert.Equal(f, XmlOutline.Format(f, "\t", "\n"));
+        }
+    }
+
     [Fact] public void AgreesWithDotNetOnDamagedXml()
     {
         const string good = "<r a='1'>\n <b c=\"x\">t &lt; u</b><b/><d><![CDATA[&]]></d><!-- n -->\n</r>";
