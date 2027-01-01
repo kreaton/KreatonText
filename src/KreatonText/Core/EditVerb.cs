@@ -5,7 +5,7 @@ using Microsoft.Win32;
 namespace KreatonText.Core;
 
 /// <summary>
-/// Makes KreatonText the program behind Explorer's own "Edit" command. Current user only: the entries lie on top of the ones
+/// Makes Kreaton Text the program behind Explorer's own "Edit" command. Current user only: the entries lie on top of the ones
 /// for the whole PC, so removing them brings the original command back. Double-clicking a file is not changed.
 /// </summary>
 /// <param name="types">Extensions, and Windows' group "text" for every type it counts as text.</param>

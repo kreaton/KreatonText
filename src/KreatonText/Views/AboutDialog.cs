@@ -16,7 +16,7 @@ public static class AboutDialog
     {
         var logo = Picture("KreatonText.png", 64, 64);
         logo.VerticalAlignment = VerticalAlignment.Top;
-        var name = Ui.Text("KreatonText"); name.FontSize = 22; name.FontWeight = FontWeights.SemiBold;
+        var name = Ui.Text("Kreaton Text"); name.FontSize = 22; name.FontWeight = FontWeights.SemiBold;
         var head = Ui.Row(18, logo, new Stack { Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { name, Ui.Text(BuildInfo.Display, "dim") } });
 
         var check = new Button { Content = "Check for updates" }.Cls("dlg");
@@ -28,7 +28,7 @@ public static class AboutDialog
         System.Windows.Automation.AutomationProperties.SetName(coffee, "Buy me a coffee");
 
         var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right }.Cls("dlg", "primary");
-        var w = Dialogs.Make(owner, "About KreatonText", new Stack
+        var w = Dialogs.Make(owner, "About Kreaton Text", new Stack
         {
             Margin = new(20), Spacing = 14, Children =
             {

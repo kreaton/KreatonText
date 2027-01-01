@@ -1,6 +1,6 @@
 # Release notes
 
-Version **1.0** of *KreatonText*. See the [project page](https://example.com).
+Version **1.0** of *Kreaton Text*. See the [project page](https://example.com).
 
 ## New
 

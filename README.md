@@ -1,4 +1,4 @@
-# KreatonText
+# Kreaton Text
 
 [![Release](https://img.shields.io/github/v/release/kreaton/KreatonText)](https://github.com/kreaton/KreatonText/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -7,11 +7,11 @@
 ![WPF](https://img.shields.io/badge/UI-WPF-lightgrey)
 [![GitHub stars](https://img.shields.io/github/stars/kreaton/KreatonText?style=flat&logo=github&color=yellow)](https://github.com/kreaton/KreatonText/stargazers)
 
-⭐ If KreatonText earns a place on your machine, [star it on GitHub](https://github.com/kreaton/KreatonText). It's free, made by one developer, and stars are how other people find it. I'd also be grateful if you <a href="https://www.buymeacoffee.com/phejndorf"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black" alt="buy me a coffee ☕" align="top"></a> to show your appreciation.
+⭐ If Kreaton Text earns a place on your machine, [star it on GitHub](https://github.com/kreaton/KreatonText). It's free, made by one developer, and stars are how other people find it. I'd also be grateful if you <a href="https://www.buymeacoffee.com/phejndorf"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black" alt="buy me a coffee ☕" align="top"></a> to show your appreciation.
 
 ⬇️ **[Download the installer](https://github.com/kreaton/KreatonText/releases/latest/download/KreatonText-win-Setup.exe)** · [How to install](#install)
 
-![KreatonText with a JSON file open: the structure on the left, the text on the right](images/screenshot.png)
+![Kreaton Text with a JSON file open: the structure on the left, the text on the right](images/screenshot.png)
 
 **A text editor for code, JSON and CSV files, for Windows.**
 
@@ -61,13 +61,13 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 
 ## Good to know
 
-- **Tools > "Edit with KreatonText" in the Explorer menu** adds the app to the right-click menu for files. Uninstalling removes it again.
-- **Tools > Use KreatonText for "Edit" in the Explorer menu** makes Windows' own **Edit** command open KreatonText instead of Notepad or PowerShell ISE, and adds **Edit** to text and code files that have none. File types where another program has taken over Edit are left alone, and so is what a double-click does. Choosing it again, or uninstalling, brings the original command back.
+- **Tools > "Edit with Kreaton Text" in the Explorer menu** adds the app to the right-click menu for files. Uninstalling removes it again.
+- **Tools > Use Kreaton Text for "Edit" in the Explorer menu** makes Windows' own **Edit** command open Kreaton Text instead of Notepad or PowerShell ISE, and adds **Edit** to text and code files that have none. File types where another program has taken over Edit are left alone, and so is what a double-click does. Choosing it again, or uninstalling, brings the original command back.
 - Settings, open tabs and unsaved text are in `%AppData%\KreatonText`.
 - **Portable:** unpack [KreatonText-win-Portable.zip](https://github.com/kreaton/KreatonText/releases/latest/download/KreatonText-win-Portable.zip) instead of installing. It keeps its settings in a `data` folder of its own, and needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 - If the window stays black (old graphics drivers, some remote desktops), start the app with `--software-rendering`.
 - The only network traffic is the update check against this repository's releases.
-- The version is shown in **Help > About KreatonText**, with the build time and commit.
+- The version is shown in **Help > About Kreaton Text**, with the build time and commit.
 
 The app can also be started from a command line:
 
@@ -152,7 +152,7 @@ This project is distributed under the terms of the [MIT License](LICENSE).
 <!-- notices:start -->
 ### Independent development
 
-KreatonText is an independent, personal project developed by Per Hejndorf. It is not affiliated with, endorsed by or sponsored by JetBrains, Notepad++, Microsoft or any other rights holder. Product names and logos are trademarks of their respective owners and are used only to identify the services and tools the project works with.
+Kreaton Text is an independent, personal project developed by Per Hejndorf. It is not affiliated with, endorsed by or sponsored by JetBrains, Notepad++, Microsoft or any other rights holder. Product names and logos are trademarks of their respective owners and are used only to identify the services and tools the project works with.
 
 ### Third-party notices and asset provenance
 

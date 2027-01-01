@@ -80,7 +80,7 @@ public sealed partial class MainWindow
             {
                 var info = new FileInfo(path);
                 if (!info.Exists) { Error("File not found", $"{path} does not exist."); return null; }
-                if (info.Length > 1_000_000_000) { Error("File too large", $"{info.Name} is {info.Length / 1e9:0.0} GB. KreatonText opens files up to 1 GB."); return null; }
+                if (info.Length > 1_000_000_000) { Error("File too large", $"{info.Name} is {info.Length / 1e9:0.0} GB. Kreaton Text opens files up to 1 GB."); return null; }
                 if (!force && info.Length > 150_000_000) { AskOpen($"{info.Name} is {info.Length / 1e6:N0} MB. Opening it needs about {info.Length * 6 / 1e9:0.0} GB of memory and can be slow."); return null; }
                 time = info.LastWriteTimeUtc;
                 bytes = TextFile.ReadShared(path);

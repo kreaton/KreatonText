@@ -13,7 +13,7 @@ Set-Location -Path $PSScriptRoot
 $ErrorActionPreference = 'Stop'
 
 $AppName = "KreatonText"
-$Title = "KreatonText"
+$Title = "Kreaton Text"
 $RepoUrl = "https://github.com/kreaton/KreatonText"
 $PublishDir = ".\publish"
 $ReleasesDir = ".\Releases"

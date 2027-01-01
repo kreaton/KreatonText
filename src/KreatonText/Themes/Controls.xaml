@@ -128,9 +128,9 @@
     </Style></Setter.Value></Setter>
   </Style>
 
-  <!-- The title bar: the colours of the t in the app icon, a little darker so that white text is easy to read on them -->
+  <!-- The title bar: the teal and green of the app icon, a little darker so that white text is easy to read on them -->
   <LinearGradientBrush x:Key="IconShade" StartPoint="0,0" EndPoint="1,0">
-    <GradientStop Color="#5252E6"/><GradientStop Color="#A03ACC" Offset="0.5"/><GradientStop Color="#C94A3C" Offset="1"/>
+    <GradientStop Color="#0F766E"/><GradientStop Color="#15803D" Offset="1"/>
   </LinearGradientBrush>
 
   <!-- Menus -->

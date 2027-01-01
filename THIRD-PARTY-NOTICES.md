@@ -1,6 +1,6 @@
 # Third-party notices
 
-**KreatonText** is © 2026 Per Hejndorf and is licensed under the [MIT License](LICENSE), except where stated below. This file lists the third-party components and assets it uses, each under its own licence. Licence texts and copyright notices are kept by the upstream projects at the *Source* links; a notice that has to travel with the app is at the end of this file, which is installed with it.
+**Kreaton Text** is © 2026 Per Hejndorf and is licensed under the [MIT License](LICENSE), except where stated below. This file lists the third-party components and assets it uses, each under its own licence. Licence texts and copyright notices are kept by the upstream projects at the *Source* links; a notice that has to travel with the app is at the end of this file, which is installed with it.
 
 _Last reviewed: 2026-12-30. Versions are the ones resolved in this repository at that date; Dependabot keeps them current, so check the project files for the exact version of a given release._
 

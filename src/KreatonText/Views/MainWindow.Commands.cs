@@ -99,11 +99,11 @@ public sealed partial class MainWindow
         Add("copypath", "Tools", "Copy JSON path at cursor", K(Key.C, C | A), () => V(v => { if (v.CurrentNode is { } n) v.Copy(n.Path); }), on: Json);
         Add("copyfile", "Tools", "Copy file path", null, () => V(v => v.Copy(_active!.Path ?? _active.Title)));
         Add("reveal", "Tools", "Show in File Explorer", null, () => Reveal(_active!.Path!), on: () => _active?.Path != null);
-        Add("shell", "Tools", "“Edit with KreatonText” in the Explorer menu", null, ShellMenu.Toggle, check: () => ShellMenu.Installed);
-        Add("editverb", "Tools", "Use KreatonText for “Edit” in the Explorer menu", null, EditVerb.Default.Toggle, check: () => EditVerb.Default.Installed);
+        Add("shell", "Tools", "“Edit with Kreaton Text” in the Explorer menu", null, ShellMenu.Toggle, check: () => ShellMenu.Installed);
+        Add("editverb", "Tools", "Use Kreaton Text for “Edit” in the Explorer menu", null, EditVerb.Default.Toggle, check: () => EditVerb.Default.Installed);
         Add("settings", "Tools", "Settings…", K(Key.OemComma), () => Dialogs.SettingsWindow(this, _s, ApplySettings));
         Add("keys", "Help", "Keyboard shortcuts", null, () => Dialogs.Keys(this, _cmds));
-        Add("about", "Help", "About KreatonText", null, () => AboutDialog.Show(this));
+        Add("about", "Help", "About Kreaton Text", null, () => AboutDialog.Show(this));
     }
 
     void ApplySettings()

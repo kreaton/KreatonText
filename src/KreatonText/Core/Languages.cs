@@ -175,7 +175,7 @@ public static class Symbols
     }
 }
 
-/// <summary>TextMate grammars bundled with TextMateSharp, plus TOML and the two KreatonText colour themes.</summary>
+/// <summary>TextMate grammars bundled with TextMateSharp, plus TOML and the two Kreaton Text colour themes.</summary>
 public sealed class Grammars : IRegistryOptions
 {
     public static readonly Grammars Instance = new();

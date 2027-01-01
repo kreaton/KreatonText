@@ -111,6 +111,7 @@ static class Program
         // It installs an update that was downloaded earlier, but not while another copy is open: that would close it.
         VelopackApp.Build()
             .SetAutoApplyOnStartup(!Updater.IsAnotherCopyRunning())
+            .OnAfterUpdateFastCallback(_ => ShellMenu.Relabel())
             .OnBeforeUninstallFastCallback(_ => { ShellMenu.RemoveOwn(); EditVerb.Default.RemoveOwn(); })
             .Run();
 

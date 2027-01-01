@@ -47,7 +47,7 @@ public sealed partial class MainWindow : Window
     {
         _store = store; _s = settings; _keepSession = keepSession;
         App.SetTheme(_s.Theme);
-        Title = "KreatonText";
+        Title = "Kreaton Text";
         MinWidth = 560; MinHeight = 360;
         Width = Math.Max(MinWidth, _s.WindowWidth); Height = Math.Max(MinHeight, _s.WindowHeight);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -346,7 +346,7 @@ public sealed partial class MainWindow : Window
         else Crumb(d.Title, null);
     }
 
-    void UpdateTitle() => Title = _active == null ? "KreatonText" : (_active.IsDirty ? "● " : "") + _active.Title + " – KreatonText";
+    void UpdateTitle() => Title = _active == null ? "Kreaton Text" : (_active.IsDirty ? "● " : "") + _active.Title + " – Kreaton Text";
 }
 
 /// <summary>File tabs: click, middle-click to close, drag to reorder, wheel to scroll.</summary>

@@ -10,8 +10,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>KreatonText</RootNamespace>
     <AssemblyName>KreatonText</AssemblyName>
-    <Product>KreatonText</Product>
-    <AssemblyTitle>KreatonText</AssemblyTitle>
+    <Product>Kreaton Text</Product>
+    <AssemblyTitle>Kreaton Text</AssemblyTitle>
     <Description>A text editor for code, JSON and CSV files.</Description>
     <!-- The version is set in Directory.Build.props. -->
     <ApplicationIcon>Assets\KreatonText.ico</ApplicationIcon>

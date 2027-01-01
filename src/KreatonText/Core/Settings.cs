@@ -56,7 +56,7 @@ public sealed class Session
     public string? Active { get; set; }
 }
 
-/// <summary>Everything KreatonText keeps on disk: in %APPDATA%, or beside the app when it is portable.</summary>
+/// <summary>Everything Kreaton Text keeps on disk: in %APPDATA%, or beside the app when it is portable.</summary>
 public sealed class Store
 {
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
