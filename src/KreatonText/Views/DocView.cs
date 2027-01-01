@@ -13,9 +13,9 @@ using KreatonText.Core;
 namespace KreatonText.Views;
 
 /// <summary>What the background pass worked out about one version of the text.</summary>
-public sealed record Analysis(string Text, string Eol, JsonParseResult? Json, List<Symbol> Symbols, List<Fold> Folds, Dictionary<int, int> Braces);
+public sealed record Analysis(string Text, string Eol, JsonParseResult? Json, XmlParseResult? Xml, List<Symbol> Symbols, List<Fold> Folds, Dictionary<int, int> Braces);
 
-/// <summary>Editor for one document: text, find bar, and for JSON and CSV the structure tree and table grid.</summary>
+/// <summary>Editor for one document: text, find bar, and for JSON, XML and CSV the structure tree or table grid.</summary>
 public sealed partial class DocView : UserControl
 {
     const int NoHighlightSize = 8_000_000, LongLine = 20_000, HugeLine = 100_000;
@@ -115,6 +115,7 @@ public sealed partial class DocView : UserControl
         Add("Select all", "Ctrl+A", Editor.SelectAll); Add("Toggle comment", "Ctrl+Q", ToggleComment, Doc.Language.LineComment != null || Doc.Language.BlockOpen != null);
         Add("Toggle bookmark", "Ctrl+F2", () => ToggleBookmark(Area.Caret.Line));
         if (Doc.Language.IsJson() && CurrentNode is { } n) { m.Add(new Separator()); Add("Copy JSON path", "Ctrl+Alt+C", () => Copy(n.Path)); }
+        if (CurrentXml is { } x) { m.Add(new Separator()); Add("Copy XPath", "Ctrl+Alt+C", () => Copy(x.Path)); }
     }
 
     // ---- Settings and theme ----
@@ -149,7 +150,7 @@ public sealed partial class DocView : UserControl
     }
 
     // ---- Language and layout ----
-    public bool HasRichView => Doc.Language.IsJson() || Doc.Language == Languages.Csv;
+    public bool HasRichView => Doc.Language.IsJson() || Doc.Language.IsXml() || Doc.Language == Languages.Csv;
 
     public void LanguageChanged()
     {
@@ -170,7 +171,7 @@ public sealed partial class DocView : UserControl
         if (HasRichView)
         {
             // A tab restored from the last session keeps the view it had.
-            if (_started || !Doc.ModeChosen) Doc.Mode = l == Languages.Csv ? (_s.CsvGrid ? ViewMode.Rich : ViewMode.Text) : _s.JsonStructure ? ViewMode.Split : ViewMode.Text;
+            if (_started || !Doc.ModeChosen) Doc.Mode = l == Languages.Csv ? (_s.CsvGrid ? ViewMode.Rich : ViewMode.Text) : (l.IsXml() ? _s.XmlStructure : _s.JsonStructure) ? ViewMode.Split : ViewMode.Text;
         }
         else Doc.Mode = ViewMode.Text;
         if (longest > HugeLine)
@@ -180,6 +181,7 @@ public sealed partial class DocView : UserControl
                 Doc.Mode = ViewMode.Rich; // very long lines are slow to lay out as text, the tree is not
                 Banner("This JSON is on very long lines, so it opened as structure only.", ("Format it", () => { FormatJson(); LanguageChanged(); SetMode(ViewMode.Split); }));
             }
+            else if (l.IsXml()) { Doc.Mode = ViewMode.Rich; Banner("This XML is on very long lines, so it opened as structure only."); }
             else if (l != Languages.Csv) Banner("This file has very long lines. Highlighting is off and scrolling may be slow.");
         }
         else if (plain && (l.Scope != null || l == Languages.Csv)) Banner("Highlighting and folding are off for this file because of its size.");
@@ -291,11 +293,11 @@ public sealed partial class DocView : UserControl
             var left = Ui.Row(4);
             if (Doc.Mode != ViewMode.Text)
             {
-                left.Children.Add(_treeFilter = Filter("Filter keys and values", null, _ => BuildTree()));
+                left.Children.Add(_treeFilter = Filter(Doc.Language.IsXml() ? "Filter names and values" : "Filter keys and values", null, _ => BuildTree()));
                 left.Children.Add(Ui.Tool("expand", "Expand all", () => Tree?.ExpandAll()));
                 left.Children.Add(Ui.Tool("collapse", "Collapse all", () => Tree?.CollapseAll()));
             }
-            left.Children.Add(Ui.Tool("format", "Format JSON (Ctrl+Alt+M)", () => FormatJson()));
+            if (Doc.Language.IsJson()) left.Children.Add(Ui.Tool("format", "Format JSON (Ctrl+Alt+M)", () => FormatJson()));
             left.Children.Add(_jsonInfo);
             dock.Children.Add(left.Dock(Dock.Left));
         }
@@ -306,7 +308,7 @@ public sealed partial class DocView : UserControl
     static string DelimiterName(char c) => c switch { ',' => "comma", ';' => "semicolon", '\t' => "tab", '|' => "pipe", _ => c.ToString() };
     void SetDelimiter(char? d) { _delimiter = d; LoadGrid(); BuildToolbar(); }
 
-    /// <summary>JSON: tree left of the text. CSV: table above the text, because tables are wide.</summary>
+    /// <summary>JSON and XML: tree left of the text. CSV: table above the text, because tables are wide.</summary>
     void Layout3()
     {
         bool csv = Doc.Language == Languages.Csv;
@@ -373,19 +375,20 @@ public sealed partial class DocView : UserControl
     public static Analysis Work(string text, Language lang, bool skip = false)
     {
         var eol = TextFile.EolName(text);
-        if (skip) return new(text, eol, null, new(), new(), new());
+        if (skip) return new(text, eol, null, null, new(), new(), new());
         var json = lang.IsJson() ? JsonOutline.Parse(text, lang == Languages.JsonLines) : null;
+        var xml = lang.IsXml() ? XmlOutline.Parse(text) : null;
         bool small = text.Length < NoHighlightSize;
         var braces = new Dictionary<int, int>();
         if (small && lang != Languages.Csv) foreach (var (a, b) in Folds.Pairs(text, lang)) { braces[a] = b; braces[b] = a; }
-        return new(text, eol, json, small ? Symbols.Find(text, lang) : new(), small ? Folds.Find(text, lang) : new(), braces);
+        return new(text, eol, json, xml, small ? Symbols.Find(text, lang) : new(), small ? Folds.Find(text, lang) : new(), braces);
     }
 
     void UpdateInfo()
     {
         UpdateGridInfo();
-        if (_jsonInfo == null || Info?.Json is not { } j) return;
-        if (j.Error is { } e)
+        if (_jsonInfo == null || Info is not { } info || info.Json == null && info.Xml == null) return;
+        if (Error is { } e)
         {
             var loc = Doc.Text.GetLocation(Math.Min(e.Offset, Doc.Text.TextLength));
             _jsonInfo.Text = $"{e.Message} (line {loc.Line})";
@@ -393,21 +396,26 @@ public sealed partial class DocView : UserControl
             _jsonInfo.Cursor = Cursors.Hand;
             _jsonInfo.MouseLeftButtonDown -= GoToError; _jsonInfo.MouseLeftButtonDown += GoToError;
         }
-        else { _jsonInfo.Text = j.Root == null ? "Empty" : "Valid JSON"; _jsonInfo.Res(TextBlock.ForegroundProperty, "FgDim"); _jsonInfo.Cursor = Cursors.Arrow; _jsonInfo.MouseLeftButtonDown -= GoToError; }
+        else { _jsonInfo.Text = info.Json?.Root == null && info.Xml?.Root == null ? "Empty" : info.Xml != null ? "Well-formed XML" : "Valid JSON"; _jsonInfo.Res(TextBlock.ForegroundProperty, "FgDim"); _jsonInfo.Cursor = Cursors.Arrow; _jsonInfo.MouseLeftButtonDown -= GoToError; }
     }
 
-    void GoToError(object s, MouseButtonEventArgs e) { if (Info?.Json?.Error is { } err) { if (Doc.Mode == ViewMode.Rich) SetMode(ViewMode.Split); GoTo(err.Offset); } }
+    ParseError? Error => Info?.Json?.Error ?? Info?.Xml?.Error;
 
-    // ---- JSON structure ----
+    void GoToError(object s, MouseButtonEventArgs e) { if (Error is { } err) { if (Doc.Mode == ViewMode.Rich) SetMode(ViewMode.Split); GoTo(err.Offset); } }
+
+    // ---- JSON and XML structure ----
     FlatTree MakeTree()
     {
-        var t = new FlatTree { Menu = JsonMenu };
+        var t = new FlatTree { Menu = item => item is XmlItem ? XmlMenu(item) : JsonMenu(item) };
         t.OpenId("$");
         t.Picked += (item, dbl) =>
         {
-            if (item is not JsonItem j) return;
-            if (Doc.Mode == ViewMode.Split) { _sync = true; SelectRange(j.Node.Start, 0, false); _sync = false; if (dbl && !j.Node.IsContainer) { SelectRange(j.Node.ValueStart, j.Node.End - j.Node.ValueStart, true); } }
-            else if (dbl && !j.Node.IsContainer && Doc.Text.Lines.Max(l => l.Length) < HugeLine) { SetMode(ViewMode.Split); SelectRange(j.Node.ValueStart, j.Node.End - j.Node.ValueStart, true); }
+            (int Start, int ValueStart, int ValueEnd, bool HasValue) n;
+            if (item is JsonItem { Node: var j }) n = (j.Start, j.ValueStart, j.End, !j.IsContainer);
+            else if (item is XmlItem { Node: var x }) n = (x.Start, x.ValueStart, x.ValueEnd, x.HasValue);
+            else return;
+            if (Doc.Mode == ViewMode.Split) { _sync = true; SelectRange(n.Start, 0, false); _sync = false; if (dbl && n.HasValue) { SelectRange(n.ValueStart, n.ValueEnd - n.ValueStart, true); } }
+            else if (dbl && n.HasValue && Doc.Text.Lines.Max(l => l.Length) < HugeLine) { SetMode(ViewMode.Split); SelectRange(n.ValueStart, n.ValueEnd - n.ValueStart, true); }
             StatusChanged?.Invoke();
         };
         return t;
@@ -415,11 +423,11 @@ public sealed partial class DocView : UserControl
 
     void BuildTree()
     {
-        if (Tree == null || Info?.Json is not { } j) return;
-        if (j.Root == null) { Tree.SetRoots([]); return; }
-        var f = _treeFilter?.Text;
-        if (string.IsNullOrWhiteSpace(f)) { Tree.SetRoots([new JsonItem(j.Root, Info.Text, null)]); return; }
-        Tree.SetRoots([new JsonItem(j.Root, Info.Text, JsonItem.Search(j.Root, Info.Text, f.Trim()))], true);
+        if (Tree == null || Info is not { } info || info.Json == null && info.Xml == null) return;
+        var f = string.IsNullOrWhiteSpace(_treeFilter?.Text) ? null : _treeFilter.Text.Trim();
+        if (info.Json?.Root is { } j) Tree.SetRoots([new JsonItem(j, info.Text, f == null ? null : JsonItem.Search(j, info.Text, f))], f != null);
+        else if (info.Xml?.Root is { } x) Tree.SetRoots([new XmlItem(x, info.Text, f == null ? null : XmlItem.Search(x, info.Text, f))], f != null);
+        else Tree.SetRoots([]);
     }
 
     IEnumerable<Control> JsonMenu(TreeItem item)
@@ -433,11 +441,26 @@ public sealed partial class DocView : UserControl
         yield return Ui.Item("Show in text", () => { if (Doc.Mode == ViewMode.Rich) SetMode(ViewMode.Split); SelectRange(n.ValueStart, n.End - n.ValueStart, true); });
     }
 
+    IEnumerable<Control> XmlMenu(TreeItem item)
+    {
+        if (item is not XmlItem { Node: var n }) yield break;
+        if (n.HasValue) yield return Ui.Item("Copy value", () => Copy(XmlItem.Decode(Info!.Text, n)));
+        if (n.Kind != XmlKind.Text) yield return Ui.Item("Copy name", () => Copy(n.Name));
+        if (n.Kind == XmlKind.Element) yield return Ui.Item("Copy element", () => Copy(Info!.Text[n.Start..n.End]));
+        yield return Ui.Item("Copy XPath", () => Copy(n.Path));
+        yield return new Separator();
+        yield return Ui.Item("Show in text", () => { if (Doc.Mode == ViewMode.Rich) SetMode(ViewMode.Split); SelectRange(n.Start, n.End - n.Start, true); });
+    }
+
     public void Copy(string s) => Ui.SetClipboard(s);
 
     /// <summary>The JSON node at the caret, or the selected one when only the structure is showing.</summary>
     public JsonNode? CurrentNode => Doc.Mode == ViewMode.Rich ? (Tree?.Selected as JsonItem)?.Node
         : Info?.Json?.Root is { } r && Info.Text.Length == Doc.Text.TextLength ? r.Find(Editor.CaretOffset) : null;
+
+    /// <summary>The same for XML.</summary>
+    public XmlNode? CurrentXml => Doc.Mode == ViewMode.Rich ? (Tree?.Selected as XmlItem)?.Node
+        : Info?.Xml?.Root is { } r && Info.Text.Length == Doc.Text.TextLength ? r.Find(Editor.CaretOffset) : null;
 
     public bool FormatJson(bool minify = false)
     {
@@ -509,6 +532,12 @@ public sealed partial class DocView : UserControl
         {
             var ids = new List<string>();
             for (var n = root.Find(at); n != null; n = n.Parent) ids.Insert(0, n.Path);
+            Tree.Reveal(ids);
+        }
+        else if (Tree != null && string.IsNullOrEmpty(_treeFilter?.Text) && Info.Xml?.Root is { } xml)
+        {
+            var ids = new List<string>();
+            for (var n = xml.Find(at); n != null; n = n.Parent) ids.Insert(0, n.Id);
             Tree.Reveal(ids);
         }
         else if (Grid != null && Editor.TextArea.IsKeyboardFocusWithin)
@@ -751,6 +780,57 @@ public sealed class JsonItem(JsonNode node, string text, HashSet<JsonNode>? only
         p.Children.Add(v);
         return p;
     }
+}
+
+public sealed class XmlItem(XmlNode node, string text, HashSet<XmlNode>? only) : TreeItem
+{
+    public XmlNode Node => node;
+    string? _id;
+    public override string Id => _id ??= node.Id;
+    public override bool HasChildren => node.Children.Count > 0;
+    public override IEnumerable<TreeItem> Children => node.Children.Where(c => only == null || only.Contains(c)).Select(c => (TreeItem)new XmlItem(c, text, only));
+
+    public static string Decode(string text, XmlNode n)
+    {
+        var raw = text[n.ValueStart..n.ValueEnd];
+        return n.IsCData ? raw : System.Net.WebUtility.HtmlDecode(raw);
+    }
+
+    /// <summary>Nodes whose name or value contains the text, with their ancestors. Stops at 2,000 hits.</summary>
+    public static HashSet<XmlNode> Search(XmlNode root, string text, string find)
+    {
+        var keep = new HashSet<XmlNode> { root };
+        var todo = new Stack<XmlNode>([root]);
+        int hits = 0;
+        while (todo.Count > 0 && hits < 2000)
+        {
+            var n = todo.Pop();
+            bool hit = n.Name.Contains(find, StringComparison.OrdinalIgnoreCase)
+                || n.HasValue && text.AsSpan(n.ValueStart, n.ValueEnd - n.ValueStart).Contains(find, StringComparison.OrdinalIgnoreCase);
+            if (hit) { hits++; for (var p = n; p != null && keep.Add(p); p = p.Parent) { } }
+            foreach (var c in n.Children) todo.Push(c);
+        }
+        return keep;
+    }
+
+    public override FrameworkElement Render()
+    {
+        var p = new DockPanel();
+        var name = new TextBlock { Text = node.Label, VerticalAlignment = VerticalAlignment.Center, FontSize = 12.5 }
+            .Res(TextBlock.ForegroundProperty, node.Kind switch { XmlKind.Element => "SynKey", XmlKind.Attribute => "SynFn", _ => "FgDim" });
+        name.Code();
+        p.Children.Add(name.Dock(Dock.Left));
+        // The value, or else the attributes, which tell elements with the same name apart
+        var (val, color) = node.HasValue ? (OneLine(node.ValueStart, node.ValueEnd), "SynStr")
+            : node.AttributesEnd > node.AttributesStart ? (OneLine(node.AttributesStart, node.AttributesEnd), "LineNo")
+            : (node.Children.Count > 0 ? $"( {node.Children.Count:N0} )" : "", "LineNo");
+        var v = new TextBlock { Text = val, Margin = new(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis }.Res(TextBlock.ForegroundProperty, color);
+        v.Code();
+        p.Children.Add(v);
+        return p;
+    }
+
+    string OneLine(int start, int end) => string.Join(' ', text.Substring(start, Math.Min(end - start, 200)).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }
 
 public sealed class SymbolItem(Symbol s, string id, List<SymbolItem> children) : TreeItem

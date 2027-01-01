@@ -124,6 +124,7 @@ public static class Languages
     }
 
     public static bool IsJson(this Language l) => l == Json || l == Jsonc || l == JsonLines;
+    public static bool IsXml(this Language l) => l.Id == "xml";
 }
 
 public sealed record Symbol(string Kind, string Name, int Offset, int Level);

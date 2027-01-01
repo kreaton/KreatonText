@@ -15,6 +15,7 @@ public sealed class Settings
     public bool ShowIndentGuides { get; set; } = true;
     public bool HighlightOccurrences { get; set; } = true;
     public bool JsonStructure { get; set; } = true;
+    public bool XmlStructure { get; set; } = true;
     public bool CsvGrid { get; set; } = true;
     public bool CsvHeader { get; set; } = true;
     public bool RestoreSession { get; set; } = true;

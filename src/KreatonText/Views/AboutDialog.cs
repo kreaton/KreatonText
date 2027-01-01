@@ -34,7 +34,7 @@ public static class AboutDialog
             {
                 head,
                 new Stack { Spacing = 6, Children = { Ui.Row(12, check, status), auto } },
-                Paragraph("A text editor for code, JSON and CSV files: highlighting for about 45 languages, a structure view for JSON, a table for CSV, and block editing."),
+                Paragraph("A text editor for code, JSON, XML and CSV files: highlighting for about 45 languages, a structure view for JSON and XML, a table for CSV, and block editing."),
                 new Stack { Spacing = 2, Children =
                 {
                     Line(Link("https://github.com/kreaton", new Run(BuildInfo.Copyright)), Dot(), Link(BuildInfo.RepoUrl + "/blob/main/LICENSE", new Run("MIT License"))),

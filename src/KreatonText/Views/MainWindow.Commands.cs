@@ -27,6 +27,7 @@ public sealed partial class MainWindow
         void L(Func<IEnumerable<string>, IEnumerable<string>> op, bool whole) => V(v => v.Lines(op, whole));
         void Flip(Action change) { change(); ApplySettings(); }
         bool Json() => _active?.Language.IsJson() == true;
+        bool Structured() => Json() || _active?.Language.IsXml() == true;
         bool Rich() => _active?.View?.HasRichView == true;
 
         Add("new", "File", "New", K(Key.N), () => NewDoc());
@@ -96,7 +97,7 @@ public sealed partial class MainWindow
 
         Add("format", "Tools", "Format JSON", K(Key.M, C | A), () => V(v => { if (v.FormatJson()) v.LanguageChanged(); }), on: Json);
         Add("minify", "Tools", "Minify JSON", null, () => V(v => v.FormatJson(true)), on: Json);
-        Add("copypath", "Tools", "Copy JSON path at cursor", K(Key.C, C | A), () => V(v => { if (v.CurrentNode is { } n) v.Copy(n.Path); }), on: Json);
+        Add("copypath", "Tools", "Copy JSON path or XPath at cursor", K(Key.C, C | A), () => V(v => { if ((v.CurrentNode?.Path ?? v.CurrentXml?.Path) is { } path) v.Copy(path); }), on: Structured);
         Add("copyfile", "Tools", "Copy file path", null, () => V(v => v.Copy(_active!.Path ?? _active.Title)));
         Add("reveal", "Tools", "Show in File Explorer", null, () => Reveal(_active!.Path!), on: () => _active?.Path != null);
         Add("shell", "Tools", "“Edit with Kreaton Text” in the Explorer menu", null, ShellMenu.Toggle, check: () => ShellMenu.Installed);

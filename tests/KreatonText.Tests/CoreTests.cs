@@ -57,6 +57,53 @@ public class JsonTests
     }
 }
 
+public class XmlTests
+{
+    [Fact] public void PathsAndPositions()
+    {
+        const string t = "<?xml version=\"1.0\"?>\n<!-- c -->\n<a:p xmlns:a='u'>\n  <item id=\"1\">x &amp; y</item><one/>\n  <item id='2 > 1'><b/>mixed</item>\n</a:p>\n";
+        var r = XmlOutline.Parse(t); Assert.Null(r.Error);
+        XmlNode At(string s) => r.Root!.Find(t.IndexOf(s) + 1);
+        Assert.Equal("/a:p/item[2]/@id", At("id='2").Path);
+        Assert.Equal("/a:p/item[1]", At("x &amp;").Path);
+        Assert.Equal("/a:p/one", At("<one").Path);
+        Assert.Equal("/a:p/item[2]/text()", At("mixed").Path);
+        var id = At("id='2"); Assert.Equal("2 > 1", t[id.ValueStart..id.ValueEnd]);
+        var first = At("x &amp;"); Assert.Equal("x &amp; y", t[first.ValueStart..first.ValueEnd]); Assert.Equal("<item id=\"1\">x &amp; y</item>", t[first.Start..first.End]);
+        Assert.Equal(["@xmlns:a", "item", "one", "item"], r.Root!.Children.Select(c => c.Label));
+    }
+
+    [Theory]
+    [InlineData("<a/>")] [InlineData("\uFEFF<?xml version='1.0'?><a></a >")] [InlineData("<a><![CDATA[ <b> & ]]></a>")] [InlineData("  ")] [InlineData("<æ.ø-1 å='&#230;&#xE6;&q;'/>")]
+    [InlineData("<!DOCTYPE a [ <!ENTITY b \"]>\"> <!-- ' --> ]><a>&b;</a>")] [InlineData("<?xml-stylesheet href='x'?><a><?p > ?></a><!-- end -->")]
+    public void Accepts(string t) => Assert.Null(XmlOutline.Parse(t).Error);
+
+    [Theory]
+    [InlineData("<a><b></a>", 6)] [InlineData("<a>", 0)] [InlineData("<a", 0)] [InlineData("<a/><b/>", 4)] [InlineData("x<a/>", 0)] [InlineData("<a/>x", 4)] [InlineData("</a>", 0)]
+    [InlineData("<a b=1/>", 5)] [InlineData("<a b/>", 4)] [InlineData("<a b='1' b='2'/>", 9)] [InlineData("<a b='1'c='2'/>", 8)] [InlineData("<a b='<'/>", 6)] [InlineData("<a b='1/>", 5)]
+    [InlineData("<a>1 < 2</a>", 5)] [InlineData("<a>b & c</a>", 5)] [InlineData("<a>&#x;</a>", 3)] [InlineData("<a>&;</a>", 3)] [InlineData("<a>&#", 3)] [InlineData("<a>&", 3)]
+    [InlineData("<a><!-- </a>", 3)] [InlineData("<a><![CDATA[</a>", 3)] [InlineData("<!DOCTYPE a [", 0)] [InlineData("<!-- c -->", 10)] [InlineData(" <?xml version='1.0'?><a/>", 1)] [InlineData("<", 0)]
+    public void ReportsErrorPosition(string t, int at) => Assert.Equal(at, XmlOutline.Parse(t).Error!.Offset);
+
+    [Fact] public void KeepsStructureBeforeError() => Assert.Equal(2, XmlOutline.Parse("<a><b>1</b><c><d>").Root!.Children.Count);
+    [Fact] public void DeepNestingIsAnErrorNotACrash() => Assert.NotNull(XmlOutline.Parse(string.Concat(Enumerable.Repeat("<a>", 200_000))).Error);
+
+    [Fact] public void AgreesWithDotNetOnDamagedXml()
+    {
+        const string good = "<r a='1'>\n <b c=\"x\">t &lt; u</b><b/><d><![CDATA[&]]></d><!-- n -->\n</r>";
+        var rnd = new Random(1);
+        for (int i = 0; i < 3000; i++)
+        {
+            var t = good; // changes that only touch the markup, where both must agree
+            for (int k = rnd.Next(1, 3); k > 0; k--) { int p = rnd.Next(t.Length); t = rnd.Next(2) == 0 ? t.Remove(p, 1) : t.Insert(p, "<>/='\"& b"[rnd.Next(9)].ToString()); }
+            bool ok; try { System.Xml.Linq.XDocument.Parse(t); ok = true; } catch (System.Xml.XmlException) { ok = false; }
+            var r = XmlOutline.Parse(t);
+            if (ok) Assert.True(r.Error == null, t + " => " + r.Error?.Message);
+            if (r.Error == null && !ok) Assert.Matches("]]>|--|&", t); // rules this outline does not check
+        }
+    }
+}
+
 public class CsvTests
 {
     static string Apply(string t, params TextEdit?[] e) { foreach (var x in e.Where(x => x != null).OrderByDescending(x => x!.Offset)) t = t.Remove(x!.Offset, x.Length).Insert(x.Offset, x.Text); return t; }

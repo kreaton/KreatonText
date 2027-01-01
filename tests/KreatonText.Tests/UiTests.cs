@@ -124,11 +124,37 @@ public class UiTests : IDisposable
         w.Close();
     });
 
+    [Fact] public Task XmlTreeFollowsCaretAndBack() => Run(async () =>
+    {
+        const string t = "<p>\n  <item id=\"1\">one</item>\n  <item id=\"2\"><sub>two</sub></item>\n</p>\n";
+        var w = Win(); var d = w.OpenFile(Put("a.xml", t))!; await Wait(600);
+        var v = d.View!; Assert.Equal(ViewMode.Split, d.Mode); Assert.Equal(3, v.Tree!.RowCount);
+        v.GoTo(t.IndexOf("two")); await Wait();
+        Assert.Equal("/p/item[2]/sub", v.CurrentXml!.Path); Assert.Equal("/p/item[2]/sub", ((XmlItem)v.Tree.Selected!).Node.Path);
+        Assert.Null(v.CurrentNode);
+        v.Editor.Document.Insert(t.IndexOf("</sub>"), "<"); await Wait(800);
+        Assert.NotNull(v.Info!.Xml!.Error);
+        w.Run("undo"); await Wait(800);
+        Assert.Null(v.Info!.Xml!.Error);
+        w.Run("structure"); w.Run("cycleview"); Assert.Equal(ViewMode.Rich, d.Mode); await Wait();
+        w.Close();
+    });
+
+    [Fact] public Task HugeXmlOnOneLineOpensAsStructure() => Run(async () =>
+    {
+        var p = Put("big.xml", "<r>" + string.Concat(Enumerable.Range(0, 200_000).Select(i => $"<i id=\"{i}\"><v>1</v></i>")) + "</r>");
+        var w = Win(); var sw = System.Diagnostics.Stopwatch.StartNew(); var d = w.OpenFile(p)!;
+        while (d.View!.Info == null && sw.Elapsed.TotalSeconds < 20) await Task.Delay(10);
+        Assert.Equal(ViewMode.Rich, d.Mode); Assert.Equal(200_001, d.View.Tree!.RowCount);
+        Assert.True(sw.Elapsed.TotalSeconds < 6, sw.Elapsed.ToString());
+        w.Close();
+    });
+
     [Fact] public Task StructuredViewsAreOptional() => Run(async () =>
     {
-        var w = Win(s => { s.JsonStructure = false; s.CsvGrid = false; });
-        var j = w.OpenFile(Put("a.json", "{}"))!; var c = w.OpenFile(Put("a.csv", "a,b"))!; await Wait();
-        Assert.Equal(ViewMode.Text, j.Mode); Assert.Equal(ViewMode.Text, c.Mode);
+        var w = Win(s => { s.JsonStructure = false; s.XmlStructure = false; s.CsvGrid = false; });
+        var j = w.OpenFile(Put("a.json", "{}"))!; var x = w.OpenFile(Put("a.xml", "<a/>"))!; var c = w.OpenFile(Put("a.csv", "a,b"))!; await Wait();
+        Assert.Equal(ViewMode.Text, j.Mode); Assert.Equal(ViewMode.Text, x.Mode); Assert.Equal(ViewMode.Text, c.Mode);
         w.Run("cycleview"); Assert.Equal(ViewMode.Split, c.Mode);
         w.Close();
     });

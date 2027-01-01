@@ -86,6 +86,7 @@ public sealed partial class MainWindow : Window
         {
             if (i is SymbolItem s) _active?.View?.SelectRange(s.Symbol.Offset, s.Symbol.Kind == "heading" ? 0 : s.Symbol.Name.Length, dbl);
             else if (i is JsonItem j) _active?.View?.SelectRange(j.Node.Start, 0, dbl);
+            else if (i is XmlItem x) _active?.View?.SelectRange(x.Node.Start, 0, dbl);
         };
 
         // Editor island
@@ -289,6 +290,7 @@ public sealed partial class MainWindow : Window
         if (_panel != "structure") return;
         var info = _active?.View?.Info;
         if (info?.Json?.Root is { } r) { SideShow(_structure); _structure.OpenId("$"); _structure.SetRoots([new JsonItem(r, info.Text, null)]); }
+        else if (info?.Xml?.Root is { } x) { SideShow(_structure); _structure.OpenId("$"); _structure.SetRoots([new XmlItem(x, info.Text, null)]); }
         else if (info?.Symbols.Count > 0) { SideShow(_structure); _structure.SetRoots(SymbolItem.Build(info.Symbols), true); }
         else Empty(_active == null ? "No file is open." : $"No structure found in this {_active.Language.Name} file.");
     }
@@ -337,6 +339,12 @@ public sealed partial class MainWindow : Window
             var chain = new List<JsonNode>(); for (var n = node; n != null; n = n.Parent) chain.Insert(0, n);
             Crumb(d.Title, null);
             foreach (var n in chain.Skip(1)) Crumb(n.Label, () => { if (d.Mode == ViewMode.Rich) return; v.GoTo(n.Start); });
+        }
+        else if (d.Language.IsXml() && v.CurrentXml is { } xml)
+        {
+            var chain = new List<XmlNode>(); for (var n = xml; n != null; n = n.Parent) chain.Insert(0, n);
+            Crumb(d.Title, null);
+            foreach (var n in chain) Crumb(n.PathSegment, () => { if (d.Mode == ViewMode.Rich) return; v.GoTo(n.Start); });
         }
         else if (d.Path != null)
         {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample: open it with the structure view -->
+<catalog currency="EUR" updated="2026-11-02">
+  <shop>Kreaton Shop</shop>
+  <products>
+    <product id="101" category="kitchen">
+      <name>Coffee grinder</name>
+      <price>49.95</price>
+      <stock>12</stock>
+    </product>
+    <product id="102" category="garden">
+      <name>Spade &amp; fork set</name>
+      <price>34.50</price>
+      <stock>0</stock>
+      <note>Back in <b>March</b></note>
+    </product>
+    <product id="103" category="office">
+      <name>Desk lamp</name>
+      <price discount="10%">59.00</price>
+      <stock>7</stock>
+    </product>
+  </products>
+  <shipping>
+    <method name="Post" days="3" />
+    <method name="Courier" days="1" />
+  </shipping>
+  <terms><![CDATA[Free returns < 30 days & no questions]]></terms>
+</catalog>

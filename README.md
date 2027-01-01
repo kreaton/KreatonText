@@ -11,11 +11,11 @@
 
 ⬇️ **[Download the installer](https://github.com/kreaton/KreatonText/releases/latest/download/KreatonText-win-Setup.exe)** · [How to install](#install)
 
-![Kreaton Text with a JSON file open: the structure on the left, the text on the right](images/screenshot.png)
+![Kreaton Text with an XML file open: the structure on the left, the text on the right](images/screenshot.png)
 
-**A text editor for code, JSON and CSV files, for Windows.**
+**A text editor for code, JSON, XML and CSV files, for Windows.**
 
-Tabs, block editing and shortcuts as in Notepad++, with an interface inspired by JetBrains Rider. JSON files open with their structure beside the text, and CSV files open as a table you can edit.
+Tabs, block editing and shortcuts as in Notepad++, with an interface inspired by JetBrains Rider. JSON and XML files open with their structure beside the text, and CSV files open as a table you can edit.
 
 ## Install
 
@@ -31,6 +31,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 
 - Highlights about 45 languages: Batch, PowerShell, SQL, Rust, Markdown, C#, JSON, XML, YAML, TOML, Python and more
 - **JSON**: a structure view you can filter and click to jump to the text, breadcrumbs, copy path, format, minify and the position of errors. Also reads JSON with comments and JSON Lines
+- **XML**: the same structure view for elements, attributes and text, with XPath and the position of errors. Also for XAML, SVG, project and config files
 - **CSV**: a table where you can edit, sort, filter, add and remove rows and columns, and paste from Excel. Only the cells you change are rewritten
 - Block (column) selection and editing, and a column editor that fills in text or number sequences
 - Tabs, a folder panel, a structure panel, folding and bookmarks

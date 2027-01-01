@@ -61,9 +61,10 @@ public sealed class JsonNode
     }
 }
 
-public sealed record JsonError(int Offset, string Message);
+/// <summary>What is wrong with a JSON or XML text, and where.</summary>
+public sealed record ParseError(int Offset, string Message);
 
-public sealed record JsonParseResult(JsonNode? Root, JsonError? Error);
+public sealed record JsonParseResult(JsonNode? Root, ParseError? Error);
 
 /// <summary>
 /// Position-tracking JSON parser. Accepts comments and trailing commas (JSONC), and several
@@ -109,7 +110,7 @@ public static class JsonOutline
                 }
                 return new(root, null);
             }
-            catch (ParseException e) { return new(root, new JsonError(System.Math.Min(e.Offset, s.Length), e.Message)); }
+            catch (ParseException e) { return new(root, new ParseError(System.Math.Min(e.Offset, s.Length), e.Message)); }
         }
 
         /// <summary>Iterative, so deeply nested input cannot overflow the stack.</summary>

@@ -90,6 +90,7 @@ public static class Dialogs
         Check("Highlight other occurrences of the selected word", s.HighlightOccurrences, v => s.HighlightOccurrences = v);
         Head("Files");
         Check("Open JSON with the structure view", s.JsonStructure, v => s.JsonStructure = v);
+        Check("Open XML with the structure view", s.XmlStructure, v => s.XmlStructure = v);
         Check("Open CSV as a table", s.CsvGrid, v => s.CsvGrid = v);
         Check("Reopen files and keep unsaved text when closing the app", s.RestoreSession, v => s.RestoreSession = v);
         Make(owner, "Settings", g, 470).ShowDialog();
